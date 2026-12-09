@@ -148,6 +148,13 @@ test("read-only API filters, sorts, paginates and resolves sources", async () =>
       }
     }
     assert.equal(meta?.total, records.length);
+    const compactMeta = await fetch(base + "/meta?include_sources=false").then(
+      (r) => r.json(),
+    );
+    const { sources: fullSources, ...expectedFacets } = meta;
+    assert.deepEqual(compactMeta, expectedFacets);
+    assert.ok(fullSources.length > 0);
+    assert.equal(compactMeta.sourceCount, fullSources.length);
     assert.ok(
       meta.hardware.some((t) => t.name === "RTX 3090" && t.count > 100),
     );

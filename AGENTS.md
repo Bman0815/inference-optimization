@@ -6,7 +6,7 @@ This repository catalogs reusable LLM inference optimizations and their experime
 
 The canonical corpus is `techniques/<category>/<id>.md`, with YAML frontmatter and Markdown descriptions. Search it with `rg` or use the [public browser](https://inference-optimization.lxe.co/) and read-only API.
 
-- `GET /api/meta`: available classes, hardware and model tags, and source IDs.
+- `GET /api/meta?include_sources=false`: available classes, hardware and model tags, plus the source count. Omit the parameter only when the full source catalog is needed.
 - `GET /api/techniques?q=...`: ranked full-text search; combine with `category`, `hardware`, `model`, and `source`.
 - `GET /api/techniques/:id`: full technique and references.
 - `GET /api/sources?q=...`: look up a paper, repository, or URL.

@@ -35,7 +35,7 @@ All endpoints return JSON and are read-only.
 
 | Endpoint | Parameters |
 | --- | --- |
-| `GET /api/meta` | Class counts, hardware and model tags, and source identifiers |
+| `GET /api/meta` | Class counts, hardware and model tags, and source identifiers; pass `include_sources=false` to omit the source list |
 | `GET /api/techniques` | `q`, `category`, `source`, `citation`, `hardware`, `model`, `sort` (relevance, name, category, source, newest, oldest), `match` (auto, all, any, literal), `limit`, `offset` |
 | `GET /api/techniques/:id` | Technique ID; includes Markdown body |
 | `GET /api/sources` | `q`, `kind` (project, external), `sort` (count, name, newest), `limit`, `offset` |
@@ -48,7 +48,7 @@ curl 'http://127.0.0.1:4174/api/techniques?q=attention&sort=newest&limit=5'
 
 ## Retrieval for agents
 
-Use the API metadata endpoint to discover valid tags, classes and sources. Hardware and model tags group explicitly named devices and model variants from the frontmatter; the original labels remain available in each technique's metadata for benchmark context.
+Use `GET /api/meta?include_sources=false` to discover valid tags and classes without loading the full source catalog. The response retains `sourceCount`; omit the parameter for the full catalog, or use paginated `GET /api/sources` to look up specific sources. Hardware and model tags group explicitly named devices and model variants from the frontmatter; the original labels remain available in each technique's metadata for benchmark context.
 
 Free-text queries use SQLite FTS5 with stemming and relevance ranking that favors names, summaries and tags. By default, search first matches all meaningful query terms, then falls back to any term if no records match. The response's `match` field reports the mode used. Use `match=all` for strict matching, `match=any` for broad ranked retrieval, or `match=literal` for an exact substring such as a code identifier or URL. FTS5 is lexical retrieval, not vector similarity.
 

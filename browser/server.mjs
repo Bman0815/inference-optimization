@@ -137,26 +137,30 @@ const categories = [...new Set(records.map((t) => t.category))]
   }));
 const app = express();
 app.disable("x-powered-by");
-app.get("/api/meta", (_req, res) =>
-  res.json({
-    total: records.length,
-    categories,
-    sourceCount: sources.length,
-    hardware: tagFacets("hardware"),
-    models: tagFacets("model"),
-    sources: sources
-      .map((s) => ({
-        id: s.id,
-        name: s.name,
-        locator: s.locator,
-        kind: s.kind,
-        count: s.count,
-        title_status: s.title_status,
-        citation_urls: s.citation_urls,
-      }))
-      .sort((a, b) => a.id.localeCompare(b.id)),
-  }),
-);
+const facets = {
+  total: records.length,
+  categories,
+  sourceCount: sources.length,
+  hardware: tagFacets("hardware"),
+  models: tagFacets("model"),
+};
+const sourceOptions = sources
+  .map((s) => ({
+    id: s.id,
+    name: s.name,
+    locator: s.locator,
+    kind: s.kind,
+    count: s.count,
+    title_status: s.title_status,
+    citation_urls: s.citation_urls,
+  }))
+  .sort((a, b) => a.id.localeCompare(b.id));
+app.get("/api/meta", (req, res) => {
+  if (["false", "0"].includes(req.query.include_sources)) {
+    return res.json(facets);
+  }
+  res.json({ ...facets, sources: sourceOptions });
+});
 const string = (v) => (typeof v === "string" ? v : "");
 function pagination(req) {
   const limit = Math.min(
