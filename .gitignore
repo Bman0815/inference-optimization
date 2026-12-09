@@ -5,3 +5,6 @@ dist/
 coverage/
 
 .generated/
+
+__pycache__/
+.ruff_cache/

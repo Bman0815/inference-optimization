@@ -1,0 +1,74 @@
+name: Deploy library
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: inference-optimization-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: browser
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: browser/package-lock.json
+      - name: Install and validate
+        run: |
+          npm ci --include=dev
+          npm test
+          npm run build
+      - name: Package release
+        run: |
+          node scripts/package-deployment.mjs "$RUNNER_TEMP/inference-release" "$GITHUB_SHA"
+          tar -czf "$RUNNER_TEMP/inference-release.tar.gz" -C "$RUNNER_TEMP/inference-release" .
+      - name: Attest release provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/inference-release.tar.gz
+      - name: Create signed release envelope
+        env:
+          ATTESTATION_BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$ATTESTATION_BUNDLE" "$RUNNER_TEMP/inference-attestation.jsonl"
+          tar -cf "$RUNNER_TEMP/inference-envelope.tar" -C "$RUNNER_TEMP" inference-release.tar.gz inference-attestation.jsonl
+      - name: Deploy through restricted SSH key
+        env:
+          DEPLOY_KEY: ${{ secrets.INFERENCE_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.INFERENCE_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.INFERENCE_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.INFERENCE_DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/inference-deploy-key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/inference-known-hosts"
+          trap 'unlink "$RUNNER_TEMP/inference-deploy-key"; unlink "$RUNNER_TEMP/inference-known-hosts"' EXIT
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/inference-known-hosts" -o ConnectTimeout=15 \
+            -i "$RUNNER_TEMP/inference-deploy-key" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "deploy $GITHUB_SHA" < "$RUNNER_TEMP/inference-envelope.tar"
+      - name: Verify published release
+        run: |
+          curl --fail --silent --show-error --retry 4 --retry-delay 2 \
+            "https://inference-optimization.lxe.co/release.json" | \
+            node -e 'let s=""; process.stdin.on("data",d=>s+=d); process.stdin.on("end",()=>{const r=JSON.parse(s); if(r.commit!==process.env.GITHUB_SHA)process.exit(1); console.log("Live release:",r.commit)})'
