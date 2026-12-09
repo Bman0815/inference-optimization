@@ -35,4 +35,4 @@ npm start
 
 Open [localhost:4174](http://127.0.0.1:4174).
 
-[API and contribution guide](docs/usage.md) · [Publication policy](docs/publication.md)
+[Agent contribution guide](AGENTS.md) · [API reference](docs/usage.md) · [Publication policy](docs/publication.md)

@@ -1,0 +1,37 @@
+# Inference Techniques
+
+This repository catalogs reusable LLM inference optimizations and their experimental evidence. It is intended for engineers and agents researching kernel design, quantization, memory, model execution, serving, and measurement.
+
+## Find existing techniques
+
+The canonical corpus is `techniques/<category>/<id>.md`, with YAML frontmatter and Markdown descriptions. Search it with `rg` or use the [public browser](https://inference-optimization.lxe.co/) and read-only API.
+
+- `GET /api/meta`: available classes, hardware and model tags, and source IDs.
+- `GET /api/techniques?q=...`: ranked full-text search; combine with `category`, `hardware`, `model`, and `source`.
+- `GET /api/techniques/:id`: full technique and references.
+- `GET /api/sources?q=...`: look up a paper, repository, or URL.
+
+Read the full entry and its related techniques before drawing conclusions. Check the reported hardware, model, workload, and status of each observation.
+
+## Contribute a technique
+
+1. Search for the mechanism, alternate names, and related techniques first. Extend an existing entry if the underlying idea is the same; create a new one only for a distinct reusable technique.
+2. Choose an existing category and a stable kebab-case ID. Use an existing Markdown file in that category as the schema and writing template.
+3. Explain what the technique does, how it works, where it applies, measured results, and tradeoffs or failure cases. Preserve the measurement conditions and exact reported numbers. Record negative results and unmeasured ideas honestly.
+4. Add hardware, model, project observation, and lineage metadata. Distinguish original experimentation from prior art. Use direct public paper, repository, PR, or documentation URLs. Do not invent attribution, dates, benchmark results, or source titles.
+5. Link related technique IDs and citations in the prose. Source metadata belongs in `sources/`; if a title cannot be verified, mark it unavailable rather than guessing.
+6. Remove personal identifiers, private paths, credentials, internal hostnames, account and session IDs, and unrelated personal material. Do not copy raw transcripts or private repository history into this public corpus.
+
+## Validate and commit
+
+From `browser/`:
+
+```sh
+node scripts/link-references.mjs
+npm test
+npm run build
+```
+
+If new citations were added, update their source metadata first; see [the usage guide](docs/usage.md#sources) for the enrichment workflow. Review the Markdown diff and [publication policy](docs/publication.md).
+
+Keep SQLite databases, build artifacts, and dependencies out of Git. Commit only the relevant changes with a descriptive semantic message, such as `feat(corpus): document tiled KV-cache prefetch`. Do not publish or deploy without explicit authorization.
