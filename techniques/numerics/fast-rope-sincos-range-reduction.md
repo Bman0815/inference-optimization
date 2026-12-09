@@ -83,13 +83,8 @@ it selects words from registers instead of indexing an array.
 **Fast path (vjeux, `OKC_FASTSC`).** The angle is built in FP32 exactly as the reference builds it,
 `ang = (float)(seq + j) * inv_freq[i]`, then:
 
-```c
-const float kq = rintf(ang * 0.15915493667125702f);   // round(ang / 2pi)
-float rr = fmaf(-kq, 6.25f, ang);                     // 2pi split into 3 parts:
-rr = fmaf(-kq, 0.03318530693650246f, rr);             // 6.25 + 0.0331853... + 2.43e-10
-rr = fmaf(-kq, 2.430837753308879e-10f, rr);
-__sincosf(rr, &sv, &cv);                               // MUFU sin/cos on [-pi, pi]
-```
+Round `ang / (2π)` to the nearest integer. Subtract that integer times each of the three parts of `2π` (6.25, 0.03318530693650246, and 2.430837753308879e-10), using successive FP32 fused multiply-add operations. The remaining angle is in the small range suitable for `__sincosf`; the split constants avoid losing precision during reduction.
+
 
 The first constant 6.25 has 5 significant bits, so `kq * 6.25` is exact for |kq| < 2^19, which covers angles up to
 about 3e6. The remainder is then accurate enough that the hardware sin/cos on [-pi, pi] gives about 5e-7 absolute

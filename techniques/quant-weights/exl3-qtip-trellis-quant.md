@@ -119,11 +119,8 @@ window that ends at its own K bits, so each weight brings K new bits and reuses 
 
 **The mul1 codebook** (exllamav3 `decode_3inst<2>`, reimplemented bit-exactly in q4x `trellis.rs`):
 
-```c
-x = state * 0x83DCD12D;                    // 32-bit product
-s = dp4a(x, 0x01010101, 0x6400);           // 0x6400 + sum of x's 4 bytes = fp16 bits of 1024 + bytesum
-w = hfma(as_half(s), 1/147.7 (0x1eee), -10.39 (0xc931));   // ~ (bytesum - 510) / 147.7
-```
+Multiply the state by the 32-bit constant `0x83DCD12D` with wraparound. Sum the resulting four bytes with a byte-dot-product against ones, adding `0x6400` to form FP16 bits for 1024 plus the byte sum. Interpret the result as half precision and use a half-precision fused multiply-add with coefficient bits `0x1eee` and offset bits `0xc931`. The result approximates `(bytesum - 510) / 147.7`.
+
 
 The sum of four roughly uniform bytes is an Irwin-Hall(4) variable, close to Gaussian, so the 65,536 states give a
 near-Gaussian codebook in two instructions after the multiply. exllamav3 also ships `3inst` (multiply-add, LOP3 with

@@ -100,11 +100,8 @@ arrives, with the barrier initialised to the number of warps. vjeux's `OKC_XP_AR
 barrier with count `NT` (all consumer threads) and has every consumer thread call `mbar_arrive` at the end of the
 tile:
 
-```
-mbar_init_n(&S.empty[st], OKC_XP_ARRALL ? NT : NT / 32);
-...
-if (OKC_XP_ARRALL || lane == 0) mbar_arrive(&S.empty[st]);
-```
+With `OKC_XP_ARRALL` enabled, initialize each empty-stage barrier for all `NT` consumer threads and have every thread arrive. Without the switch, initialize for `NT / 32` arrivals and designate lane zero of each consumer warp to arrive.
+
 
 This removes the warp sync before the release, and compute-sanitizer racecheck accepts it: the one-lane arrive after
 `bar.sync`/`__syncwarp` was flagged on every ring reuse, because racecheck does not see the warp sync as ordering the

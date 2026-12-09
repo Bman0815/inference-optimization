@@ -74,15 +74,8 @@ body runs once, but the loop's setup and branch still sit in front of every copy
 3. Replace the guard. The usual helper is a few lines of inline PTX, in the shape CUTLASS's `elect_one_sync()` uses
    (sketch, not code from our repos):
 
-```
-__device__ bool elect_one_sync() {
-  unsigned pred = 0, lane = 0;
-  asm volatile("{\n .reg .b32 rx;\n .reg .pred px;\n"
-               " elect.sync rx|px, %2;\n @px mov.s32 %1, 1;\n mov.s32 %0, rx;\n}\n"
-               : "+r"(lane), "+r"(pred) : "r"(0xffffffffu));
-  return pred != 0;
-}
-```
+A device-side helper invokes PTX `elect.sync` with the participating warp mask (all 32 lanes for a full warp). The instruction provides a predicate indicating the elected lane; return that predicate as a boolean and guard the single-thread issue operation with it. This is the programming pattern used by CUTLASS's election helper.
+
 
    The full warp must be converged at the call (the mask is all 32 lanes). Code that returns every lane except lane 0
    before the issue, as the Muse WGS producers do, has to keep the warp alive up to the `elect.sync`.

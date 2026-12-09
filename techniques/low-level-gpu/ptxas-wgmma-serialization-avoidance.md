@@ -142,13 +142,8 @@ build check.
 
 vjeux's zero-init fence, from v298:
 
-```
-if constexpr (OKC_OZF) {   // the zero init stays before the loop: ptxas had sunk these moves into
-  float* oz = &o[0][0][0]; // the first QK^T wgmma's pipeline stage (C7515: every wgmma serialized)
-  for (int e = 0; e < 32; ++e) reg_fence(oz[e]);
-  for (int e = 0; e < 4;  ++e) reg_fence(lacc[e]);
-}
-```
+With `OKC_OZF` enabled, keep the initialization of all 32 output accumulator elements and four auxiliary accumulator elements before the loop. Apply a register fence to each element so the compiler cannot sink its initialization into the first QK multiplication's pipeline stage.
+
 
 **Other Hopper codegen traps collected alongside** (from AshishKumar4's open-kernel-challenge `notes/ptxas-re.md`, via
 the hopper-corners research): a wrong `.pragma "frequency n"` block hint made ptxas drop the `BRA.DIV` fast path for

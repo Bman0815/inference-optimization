@@ -110,13 +110,8 @@ it is not automatically a win: in one MoE kernel the narrower types made ptxas e
 **Host-checked switch (vjeux, v298).** The Python launcher computes the largest offsets the kernel will form and
 compares them with `INDEX_LIMIT = 1 << 31`:
 
-```python
-def _fits(data):
-    cfg = data["config"]
-    out_elems = cfg["batch"] * cfg["q_len"] * cfg["num_q_heads"] * cfg["head_dim"]
-    return (data["qkv"].numel() < INDEX_LIMIT and data["page_table"].numel() < INDEX_LIMIT
-            and out_elems < INDEX_LIMIT)
-```
+The launcher determines whether the QKV tensor, page table, and calculated output element count (`batch × q_len × num_q_heads × head_dim`) are each below `2^31`. Only when all three checks pass does the 32-bit path become eligible; otherwise it must use wider offsets.
+
 
 If `_fits` fails the call goes to a fallback path. Inside the CUDA kernel, `OKC_OFF32` makes the qkv, workspace and
 cache offsets 32-bit. The KV caches themselves may be larger than 4 GB, so cache addresses use a 32-bit row index

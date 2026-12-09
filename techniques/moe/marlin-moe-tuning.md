@@ -92,20 +92,15 @@ caps near ~60% of peak.
 
 **The EP miscount.** The tile loop in SGLang v0.5.23 (`muse_spark_fp4_moe.py` L53, L410-412) is
 
-```python
-for block_size_m in _MARLIN_BLOCK_SIZE_M_CANDIDATES:      # (8, 16, 32, 48, 64)
-    if num_tokens * topk / num_local_experts / block_size_m < 0.9:
-        break
-```
+For each candidate tile height in the ordered set 8, 16, 32, 48, 64, the original heuristic evaluates the estimated routes per local expert divided by the candidate height. It stops at a candidate when that occupancy ratio falls below 0.9; using all global routes in the numerator overestimates the workload on an expert-parallel rank.
+
 
 Under EP8 only about 1/8 of routed slots land on a rank's 32 local experts, so this overestimates rows per local
 expert 8x: T = 32 picks 16 for ~1 real row, T = 128 picks 48 for ~4, T = 256 picks 64 for ~8. The Muse serving fix
 (`marlin-tile.diff`) replaces the numerator with the expected local routes under balanced routing:
 
-```python
-local_routes = num_tokens * topk * self.num_local_experts / self.global_num_experts
-if local_routes / self.num_local_experts / block_size_m < 0.9: break
-```
+The revised estimate multiplies the global route count (`num_tokens × topk`) by the fraction of experts resident locally. Divide that estimate by the local expert count and the candidate tile height before applying the same 0.9 threshold.
+
 
 It is derived from the local-expert share, not the observed load, which keeps it generic (the condition for an
 upstream PR). The whole patch is 1,057 bytes (sha16 d07194dad08463db). Before the fix, serving PLAN.md §3 #2 had

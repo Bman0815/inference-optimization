@@ -64,24 +64,13 @@ One Triton program handles one request row. `cols = tl.arange(0, BLOCK_SIZE)`; `
 `candidate_tail` holds draft tokens 1..block_size-1 (the drafts proper, position 0 being the already committed
 anchor). The stock kernel then walks positions:
 
-```python
-accept_len = 0; prefix_live = 1
-for col in range(BLOCK_SIZE - 1):           # serial dependency through prefix_live
-    match = candidate[col + 1] == target[col]
-    accept_len += in_range & prefix_live & match
-    prefix_live = prefix_live & match
-```
+The original serial scan maintains an accepted-token count and a boolean indicating whether the prefix is still valid. At each draft position it compares the candidate token with its target counterpart, increments only while the position is in range and the prefix remains matched, and clears the prefix flag on a mismatch.
+
 
 The long-block variant keeps that loop under `if BLOCK_SIZE <= 8` and adds:
 
-```python
-else:
-    target_ids = tl.load(target_row_ptr + cols, mask=draft_mask, other=0)
-    accept_len = tl.min(
-        tl.where(draft_mask & (candidate_tail != target_ids), cols, block_size - 1),
-        axis=0,
-    )
-```
+For longer blocks, load all in-range target IDs together and compare them against the candidate tail in parallel. Assign each in-range mismatch its column index; assign every other lane the sentinel `block_size - 1`. A minimum reduction over these values yields the first mismatch index, or the full draft length if none mismatches.
+
 
 Every mismatch position contributes its index; positions that match, and padding beyond the block, contribute
 `block_size - 1` (all drafts accepted). The min over the row is the first mismatch. The rest of the kernel (bonus id

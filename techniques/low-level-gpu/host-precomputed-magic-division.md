@@ -73,18 +73,13 @@ where every instruction is fetched cold, and on producer paths that compute tile
 
 **32-bit version, one `__umulhi` (vjeux's attention kernel).** The host computes
 
-```
-p.ns_magic = (n_splits >= 2 && n_splits <= 1024)
-           ? (unsigned)(((1ull << 32) + n_splits - 1) / n_splits)   // ceil(2^32 / n)
-           : 0u;
-```
+For split counts from 2 through 1024, the host supplies the unsigned reciprocal rounded upward, `ceil(2^32 / n_splits)`. Outside that range it supplies zero, indicating the fallback path.
+
 
 and the device computes the per-split chunk size, a ceiling division, by folding the `+ n - 1` into the numerator:
 
-```
-const int ntl = ((n_keys + 63) >> 6) + p.n_splits - 1;            // tiles + n - 1
-chunk = (p.ns_magic ? (int)__umulhi((unsigned)ntl, p.ns_magic) : ntl) << 6;
-```
+The device first computes the number of 64-key tiles rounded up, adds `n_splits - 1`, then obtains the quotient from the high 32 bits of the product with the reciprocal. A zero reciprocal selects the fallback value. Multiplying the quotient by 64 converts tiles back to keys.
+
 
 This replaced `chunk = fdiv_i(n_keys + p.n_splits - 1, p.n_splits)` (still at line 2483 for the cluster path).
 The source comment at the replacement says "one IMAD.HI instead of the ~20-instruction fdiv_i on the once-path
@@ -102,18 +97,13 @@ instructions.
 
 **64-bit version, exact for x < 2^24 (sass-gemm).** The host computes
 
-```
-unsigned d = streamk ? k / BK : k / BK / splits;        // k-stages per CTA, or total for stream-K
-int l = 0; while ((1u << l) < d) l++;                   // ceil(log2 d)
-kdiv_shift = 32 + l;
-kdiv_mul   = ((1ull << kdiv_shift) / d) + 1;
-```
+For the K-stage divisor, use the full `K / BK` count in stream-K mode and divide that count by the number of splits otherwise. Let `l = ceil(log2(d))`. The host precomputes shift `32 + l` and multiplier `floor(2^(32+l) / d) + 1`.
+
 
 and the MODE 1 any-thread producer maps an iteration to (tile, k-stage) with
 
-```
-auto kdiv = [&](int x) { return (int)(((unsigned long long)(unsigned)x * args.kdiv_mul) >> args.kdiv_shift); };
-```
+The device multiplies the unsigned dividend by the precomputed multiplier in 64 bits and shifts the product right by the precomputed shift to obtain the quotient.
+
 
 The multiplier can need 33 bits, so this is a 64-bit multiply (`IMAD.WIDE` and a shift), not a single `IMAD.HI`, but
 it is still a few instructions instead of the division sequence. The comment states exactness for `x < 2^24`.

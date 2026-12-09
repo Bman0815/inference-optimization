@@ -76,14 +76,8 @@ with `0x989680` = 10,000,000 ns = 10 ms, which in practice means "sleep until th
 
 The attention kernel derived from vjeux's v298 exposes it as a build switch:
 
-```
-#if OKC_MBHINT > 0
-  asm volatile("{ .reg .pred q; WAIT_%=: mbarrier.try_wait.parity.shared::cta.b64 q, [%0], %1, %2;"
-               " @!q bra WAIT_%=; }" :: "r"(smem_u32(bar)), "r"(parity), "r"(OKC_MBHINT) : "memory");
-#else
-  ... same loop without the hint ...
-#endif
-```
+For a positive `OKC_MBHINT`, supply that value as the time-hint operand to `mbarrier.try_wait.parity.shared::cta.b64`. Poll on the desired parity until the instruction reports completion. With the switch disabled, use the same polling structure without a time-hint operand.
+
 
 The method: build a profiling variant with the 10 ms hint, collect `sass__inst_executed_per_opcode`, and compare
 the remaining counts against the hand-written loop model. The spin slice in the default build then measures waiting

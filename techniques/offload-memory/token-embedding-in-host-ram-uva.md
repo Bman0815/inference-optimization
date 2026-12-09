@@ -90,11 +90,8 @@ There are two ways to fetch the rows:
 **HyperQwen (`VLLM_EMBED_UVA=1`).** After weights load, the packed (quantized) embedding table of the main model and
 of the MTP module is moved to the CPU, pinned, and replaced by a device view of the pinned tensor:
 
-```python
-cpu_weight = weight.data.to("cpu").pin_memory()
-weight.data = get_accelerator_view_from_cpu_tensor(cpu_weight)   # CUDA UVA view
-torch.cuda.empty_cache()                                         # so the KV pool sizing sees the freed VRAM
-```
+Move the weight tensor to CPU memory, pin its backing allocation, and replace the original weight data with a CUDA-accessible view of that pinned tensor. Release unused CUDA allocator cache before sizing the KV pool so the freed device memory is visible.
+
 
 The existing embedding kernel runs unchanged on the view. It is applied only when the table is quantized
 (`weight_packed` from HyperQwen's embed-quant patch; otherwise a warning leaves it in VRAM) and never for tied

@@ -74,9 +74,8 @@ use them where an approximation changes a discrete decision.
 
 **Output gate sigmoid.** vjeux's kernel computes
 
-```c
-__device__ __forceinline__ float sigm(float x) { return __fdividef(1.f, 1.f + __expf(-x)); }
-```
+Evaluate the sigmoid as the reciprocal of `1 + exp(-x)`, using the fast approximate CUDA exponential and division intrinsics rather than the full-precision library implementations.
+
 
 `__expf` is `ex2.approx` of `x * log2(e)`; `__fdividef` is `rcp.approx` and a multiply. A
 `0.5 + 0.5 * tanh.approx(x / 2)` form (3 instructions, abs error ~2^-12) exists behind `OKC_TANHSIG` but is off by

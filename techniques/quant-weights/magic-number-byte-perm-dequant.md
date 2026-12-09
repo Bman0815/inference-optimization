@@ -100,12 +100,8 @@ magic`) or, when the code sits in a whole byte, a single PRMT.
 
 **fp16, two fields per register (Marlin / FasterTransformer).** For signed int4 with an implicit zero point of 8:
 
-```
-lo = lop3(q, 0x000f000f, 0x64006400)   // halves = 1024 + q0, 1024 + q4
-hi = lop3(q, 0x00f000f0, 0x64006400)   // halves = 1024 + 16*q1, 1024 + 16*q5
-w0 = hsub2(lo, 0x64086408)             // (1024 + q) - 1032 = q - 8, exact
-w1 = hfma2(hi, 0x2c002c00, 0xd480d480) // (1024 + 16q) / 16 - 72 = q - 8
-```
+Place the low four-bit fields into FP16 bit patterns based on `0x64006400` using mask `0x000f000f`. Use mask `0x00f000f0` for the high fields; their placement scales the encoded integer by 16. Subtract 1032 from the low-half interpretation, and apply the corresponding FP16 fused multiply-add to the high-half interpretation (multiply by 1/16 and subtract 72). Both recover the signed value `q - 8`.
+
 
 The weights are stored with the interleave {0, 2, 4, 6, 1, 3, 5, 7} so the pairs land in the right half2 registers.
 Per 8 values that is 1 SHR + 4 LOP3 + 2 HSUB2 + 2 HFMA2, plus 4 HMUL2 for the group scale.
@@ -117,11 +113,8 @@ a zero point foldable into the add.
 
 **Volta, subtract then scale** (`v_deq<BITS>`, 2- and 4-bit, fp16):
 
-```
-MASK = ((1 << BITS) - 1) * 0x00010001                 // one field in each 16-bit half
-t    = ((v >> (BITS * i)) & MASK) | 0x64006400         // half2(1024 + f_i, 1024 + f_{i+F/2})
-h    = hmul2(hsub2(t, half2(1024 + 2^(BITS-1))), s2)  // exact subtract, then one rounding
-```
+Construct a mask containing the low `BITS` bits of each 16-bit half. Shift the packed fields into those positions, combine with the FP16 bit representation of 1024, subtract the FP16 value `1024 + 2^(BITS-1)` from each lane, and multiply by the pair of scales. The subtraction recovers the exact centered integer before the final scaling operation.
+
 
 With F = 32 / BITS fields per word, the shift by `BITS * i` puts field i in the low half and field i + F/2 in the high
 half, so the unpacked order is (f_i, f_{i+F/2}); the activations are stored with K permuted per word to match
@@ -132,12 +125,8 @@ row from warp-interleaved storage.
 `m0 = w & 0x0F0F0F0F` and `m1 = (w >> 4) & 0x0F0F0F0F` (Q6_K ORs its two high bits into bits 4-5 of each byte), then
 per weight
 
-```
-f = __uint_as_float(__byte_perm(m, 0x4B000000, 0x7540 + b));   // bytes [m.b, 0x00, 0x00, 0x4B] = 2^23 + q
-o = (f - 8388616.f) * sc;          // Q4_0: 2^23 + 8
-o = (f - 8388640.f) * sc;          // Q6_K: 2^23 + 32
-o = fmaf(f - 8388608.f, sc, -mn);  // Q4_K: scale and min
-```
+Use a byte permutation to place the quantized byte in the low bits of an FP32 value representing `2^23 + q`. For Q4_0 subtract `2^23 + 8`; for Q6_K subtract `2^23 + 32`, then apply the scale. Q4_K instead subtracts `2^23`, applies the scale, and subtracts the minimum correction using a fused multiply-add.
+
 
 One PRMT per weight replaces SHF + LOP3 mask + LOP3 OR and the register holding 0xF. The products and their order
 are unchanged, so the result is bit-exact against the old decoder; the Rust port `tile_dec8_prmt` keeps both decoders

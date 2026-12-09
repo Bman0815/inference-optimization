@@ -99,16 +99,8 @@ not buy that back.
 
 **Placement inside the kernel (vjeux v298, adopted).**
 
-```c
-__device__ void pdl_wait()              { asm volatile("griddepcontrol.wait;" ::: "memory"); }
-__device__ void pdl_launch_dependents() { asm volatile("griddepcontrol.launch_dependents;"); }
-// kernel body:
-//   prologue: read seq_len, first page indices, RoPE table, set up barriers   (no qkv access)
-//   pdl_wait();                       // the qkv projection has finished writing
-//   read q, new k/v, gate; run the split-KV main loop
-//   pdl_launch_dependents();          // after the main loop: next kernel may start its prologue
-//   merge / finalize
-```
+The consumer enters with a prologue that reads only sequence length, initial page indices, and rotary tables, and initializes its barriers. It then executes the PTX instruction `griddepcontrol.wait` before accessing Q, new K/V, or the gate. After the split-KV loop it issues `griddepcontrol.launch_dependents`, allowing the following kernel's independent prologue to begin while the current kernel merges and finalizes its output.
+
 
 The host sets `cudaLaunchAttributeProgrammaticStreamSerialization` on the launch; v298 packs it as `PDL_BIT` (bit
 16) in the kernel-mode bitfield next to the cooperative-finalize bit. Both device calls are no-ops for a plain
