@@ -2,6 +2,8 @@
 
 A library of inference optimization techniques covering GPU kernels, quantization, caching, speculative decoding, scheduling, serving and measurement. Each Markdown file describes a technique's mechanism, implementation, observed results, tradeoffs and references.
 
+**Browse the library:** [inference-optimization.lxe.co](https://inference-optimization.lxe.co/)
+
 The Markdown corpus is the source of truth. It can be read directly in GitHub, searched with ordinary command-line tools, or supplied to an LLM without running the browser.
 
 ## Repository
