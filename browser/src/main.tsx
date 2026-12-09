@@ -285,6 +285,10 @@ function App() {
         <Anchor href="/api/meta" size="xs">
           API metadata
         </Anchor>
+        {" · "}
+        <Anchor href="/NOTICE.txt" size="xs">
+          CC0 &amp; source licenses
+        </Anchor>
       </footer>
     </>
   );

@@ -20,7 +20,8 @@ Read the full entry and its related techniques before drawing conclusions. Check
 3. Explain what the technique does, how it works, where it applies, measured results, and tradeoffs or failure cases. Preserve the measurement conditions and exact reported numbers. Record negative results and unmeasured ideas honestly.
 4. Add hardware, model, project observation, and lineage metadata. Distinguish original experimentation from prior art. Use direct public paper, repository, PR, or documentation URLs. Do not invent attribution, dates, benchmark results, or source titles.
 5. Link related technique IDs and citations in the prose. Source metadata belongs in `sources/`; if a title cannot be verified, mark it unavailable rather than guessing.
-6. Remove personal identifiers, private paths, credentials, internal hostnames, account and session IDs, and unrelated personal material. Do not copy raw transcripts or private repository history into this public corpus.
+6. Write original analysis and illustrative examples. Do not reproduce upstream code, paper text, figures, or other protected material unless its terms permit redistribution and you preserve required notices. Prefer describing the mechanism or writing independent pseudocode; upstream citations do not confer license rights. The original contribution is dedicated under CC0; see [NOTICE.md](NOTICE.md).
+7. Remove personal identifiers, private paths, credentials, internal hostnames, account and session IDs, and unrelated personal material. Do not copy raw transcripts or private repository history into this public corpus.
 
 ## Validate and commit
 

@@ -36,3 +36,5 @@ npm start
 Open [localhost:4174](http://127.0.0.1:4174).
 
 [Agent contribution guide](AGENTS.md) · [API reference](docs/usage.md) · [Publication policy](docs/publication.md)
+
+Original content and code: [CC0 1.0 Universal](LICENSE). [Third-party terms and notices](NOTICE.md) apply to referenced material.

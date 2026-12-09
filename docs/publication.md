@@ -12,7 +12,7 @@ The API reads only the generated SQLite catalog built from the public technique 
 
 1. Export a snapshot from the curated technique pages, never the raw harvest.
 2. Review free text as well as metadata for identities, contact information, local paths, hostnames, addresses, account and session identifiers, credentials, private URLs, personal anecdotes and confidential project data.
-3. Review source links, titles and credits for public visibility, accuracy and permission to quote. Keep relevant public attribution. Remove URL query parameters and private locators.
+3. Review source links, titles and credits for public visibility, accuracy and permission to quote. Prefer original technical explanations over copied source code. Check any retained third-party excerpt against its applicable license, including required attribution and notices; if permission is uncertain, reformulate the idea independently. See [NOTICE.md](../NOTICE.md). Keep relevant public attribution. Remove URL query parameters and private locators.
 4. From `browser/`, run `npm test` to check schema, identifier patterns, URL constraints and API behavior. Supply owner-specific terms through the private environment using `PUBLIC_DENY_TERMS` (comma-separated); do not commit those terms.
 5. Run [Gitleaks](https://github.com/gitleaks/gitleaks) locally against the distribution and its reachable Git history. Investigate every finding; a scanner match may be an ordinary technical identifier.
 6. Review technical results and project details for disclosure authorization, third-party rights, confidential benchmark or challenge information, and re-identification risk before publishing. Do not push the private repository or its history.

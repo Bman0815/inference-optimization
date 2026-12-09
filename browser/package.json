@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run catalog && tsc --noEmit && vite build",
+    "build": "npm run catalog && tsc --noEmit && vite build && node scripts/build-notices.mjs",
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
     "catalog": "node scripts/build-catalog.mjs",
@@ -37,5 +37,6 @@
   },
   "engines": {
     "node": ">=22.12"
-  }
+  },
+  "license": "CC0-1.0"
 }
