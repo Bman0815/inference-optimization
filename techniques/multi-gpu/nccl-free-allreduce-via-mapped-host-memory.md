@@ -61,10 +61,7 @@ lineage:
     is built from sFNX by John Fink (MIT), which Strata changed from CUDA peer access to page-locked
     host-memory exchange so it runs on GeForce drivers."
   credit:
-    - project contributors/Codex agent sessions (q38x
-    - q4x
-    - dsx
-    - qfnx)
+    - project contributors/Codex agent sessions (q38x, q4x, dsx, qfnx)
     - John Fink (sFNX)
     - Niko1221 / @coldniko (Strata)
   confidence: medium

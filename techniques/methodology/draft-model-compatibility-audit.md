@@ -36,8 +36,7 @@ lineage:
     drafter families searched for are z-lab's DFlash and Nanbeige's own DSpark block drafter.
   credit:
     - z-lab (DFlash)
-    - Nanbeige (DSpark drafter
-    - Nanbeige4.2-3B)
+    - Nanbeige (DSpark drafter, Nanbeige4.2-3B)
     - Codex Nanbeige session
   confidence: high
   source_urls:

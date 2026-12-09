@@ -93,8 +93,7 @@ lineage:
     - megabake author
     - jakozaur
     - ZhimaoL
-    - the project's Muse kernel team (swarm dev3
-    - hj lanes)
+    - the project's Muse kernel team (swarm dev3, hj lanes)
     - the project team + q4x agents
   confidence: high
   source_urls:

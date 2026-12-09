@@ -43,8 +43,7 @@ lineage:
     chunks for its scale layout.
   credit:
     - alygg77
-    - vjeux (Christopher Chedeau
-    - base kernel)
+    - vjeux (Christopher Chedeau, base kernel)
     - trxphxle (also carries it)
   confidence: high
   source_urls:

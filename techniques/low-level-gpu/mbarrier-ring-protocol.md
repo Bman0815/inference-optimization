@@ -66,8 +66,7 @@ lineage:
   credit:
     - vjeux
     - cudaforfun.substack.com author
-    - NVIDIA (PTX ISA
-    - CUTLASS)
+    - NVIDIA (PTX ISA, CUTLASS)
     - pocket-engine sessions (project contributors)
     - Muse Dev 4
   confidence: high

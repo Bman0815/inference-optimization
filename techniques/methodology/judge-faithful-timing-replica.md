@@ -56,12 +56,7 @@ lineage:
   credit:
     - OKC organizers (Paradigm / Meta)
     - msaroufim
-    - the project team Muse kernel team (Dev 2
-    - Dev 3
-    - Dev 4
-    - Dev 5
-    - Dev 6
-    - Muse Research)
+    - the project team Muse kernel team (Dev 2, Dev 3, Dev 4, Dev 5, Dev 6, Muse Research)
     - SASS GEMM session
     - chenwainuo
     - iyerramji

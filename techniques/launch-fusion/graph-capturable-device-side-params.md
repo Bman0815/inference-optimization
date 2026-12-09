@@ -76,9 +76,7 @@ lineage:
     device-param designs.
   credit:
     - NVIDIA (CUDA graphs)
-    - project contributors (dsx
-    - Volta Main
-    - pocket-engine sessions)
+    - project contributors (dsx, Volta Main, pocket-engine sessions)
     - the project team + q4x agents
   confidence: medium
   source_urls:

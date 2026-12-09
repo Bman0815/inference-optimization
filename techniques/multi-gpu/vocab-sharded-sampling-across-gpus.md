@@ -22,10 +22,9 @@ hardware_features:
   - NCCL all-gather
   - warp shuffles
 model_features:
-  - large vocabulary (129, 280 DeepSeek-V4.1; 248, 320 Qwen3.8; 202, 048 Muse Spark)
+  - large vocabulary (129,280 DeepSeek-V4.1; 248,320 Qwen3.8; 202,048 Muse Spark)
   - logit softcap (Muse Spark)
-  - "40"
-  - 960-row truncated draft vocabulary head (q38x MTP)
+  - 40,960-row truncated draft vocabulary head (q38x MTP)
 models:
   - DeepSeek-V4.1-Flash-1017
   - Qwen3.8-27B

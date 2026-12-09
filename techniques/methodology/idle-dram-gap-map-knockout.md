@@ -49,11 +49,7 @@ lineage:
     gapmap subagent extended it to all 12 scored shapes with knockouts on 2026-11-03"
   credit:
     - the project team
-    - hj Codex lanes (smallt
-    - d16moe
-    - rw
-    - dattn
-    - fuse)
+    - hj Codex lanes (smallt, d16moe, rw, dattn, fuse)
     - Muse gapmap subagent (Claude)
   confidence: high
   source_urls: []

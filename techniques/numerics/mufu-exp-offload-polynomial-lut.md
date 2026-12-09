@@ -58,14 +58,11 @@ lineage:
     an OKC_EXPPOLY switch in his OKC kernels. The LUT variants and the lane-pair rescale sharing are
     original to the Muse team's agents."
   credit:
-    - Tri Dao et al. (FlashAttention-4
-    - Dao-AILab)
+    - Tri Dao et al. (FlashAttention-4, Dao-AILab)
     - Modal (FA4 reverse-engineering blog)
     - vjeux / Christopher Chedeau (OKC_EXPPOLY)
     - alygg77 (degree-5 arm)
-    - Muse team Codex and swarm agents (LUT
-    - lane-pair
-    - degree-6)
+    - Muse team Codex and swarm agents (LUT, lane-pair, degree-6)
     - project contributors (pocket-engine B200 test)
   confidence: high
   source_urls:

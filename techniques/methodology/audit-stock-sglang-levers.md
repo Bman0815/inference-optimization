@@ -55,8 +55,7 @@ lineage:
     audited belong to the SGLang project; the outside reference recipes were SemiAnalysis InferenceX
     PRs and facebookresearch/sgl-muse-mega.
   credit:
-    - the project team Muse serving team (Dev C
-    - research teammates)
+    - the project team Muse serving team (Dev C, research teammates)
     - project contributors (Bullet Train)
     - SGLang project (sgl-project/sglang)
     - SemiAnalysis InferenceX

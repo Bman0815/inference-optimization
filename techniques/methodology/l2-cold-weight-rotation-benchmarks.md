@@ -78,8 +78,7 @@ lineage:
     outside source is cited for the rotation scheme.
   credit:
     - the project team
-    - Claude (pocket-engine
-    - SASS GEMM and Volta Scout sessions)
+    - Claude (pocket-engine, SASS GEMM and Volta Scout sessions)
     - Muse kernel team
   confidence: high
   source_urls: []

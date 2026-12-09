@@ -38,8 +38,7 @@ lineage:
   credit:
     - dsx (hypothesis and measurements)
     - ikawrakow (imatrix weighting formula in llama.cpp)
-    - Albert Tseng et al. (QuIP#
-    - QTIP)
+    - Albert Tseng et al. (QuIP#, QTIP)
     - Saleh Ashkboos et al. (QuaRot)
   confidence: medium
   source_urls:

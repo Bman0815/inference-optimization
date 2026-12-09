@@ -39,8 +39,7 @@ lineage:
     Unsloth's UD-IQ1_M experts and published imatrix were the comparison target.
   credit:
     - dsx
-    - Unsloth (Daniel Han
-    - Michael Han; comparison experts and imatrix)
+    - Unsloth (Daniel Han, Michael Han; comparison experts and imatrix)
     - Lucebox (eval token set)
   confidence: high
   source_urls:

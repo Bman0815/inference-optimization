@@ -49,8 +49,7 @@ lineage:
     al. 2019; Banner et al. 2019). A per-row refinement fit on activations appears in OsaurusAI's
     JANGHT1.4 release.
   credit:
-    - dsx (DSX Dev 1
-    - V2 session)
+    - dsx (DSX Dev 1, V2 session)
     - Markus Nagel et al. (Qualcomm AI Research)
     - Ron Banner et al.
     - OsaurusAI (JANGHT)

@@ -53,8 +53,7 @@ lineage:
     - Amir Zandieh
     - Majid Daliri
     - Majid Hadian
-    - Vahab Mirrokni (TurboQuant
-    - Google Research)
+    - Vahab Mirrokni (TurboQuant, Google Research)
     - Codex agent in the project's dsx Nanbeige session
     - Zirui Liu et al. (KIVI)
   confidence: medium

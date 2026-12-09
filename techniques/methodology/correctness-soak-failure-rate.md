@@ -43,9 +43,7 @@ lineage:
     harness on 2026-11-03), prompted by another team, bobrenjc93, reporting that plain FP8 queries
     flipped routing about once in 30 runs.
   credit:
-    - the project team Muse kernel team (FP8 correctness subagent
-    - dattn lane
-    - rw lane)
+    - the project team Muse kernel team (FP8 correctness subagent, dattn lane, rw lane)
     - bobrenjc93
   confidence: high
   source_urls:

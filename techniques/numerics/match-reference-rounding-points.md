@@ -60,8 +60,7 @@ lineage:
     that more exact FP32 boundaries change routing; VkaZas withdrew an FP8 pooler entry on the Guild
     forum. The reference behaviour comes from SGLang, FlashAttention-3 (sgl-attn fork) and Marlin.
   credit:
-    - Muse kernel team (Dev 3
-    - Dev 5)
+    - Muse kernel team (Dev 3, Dev 5)
     - Muse serving team (Dev B)
     - trxphxle
     - alygg77

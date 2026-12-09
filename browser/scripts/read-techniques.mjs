@@ -42,6 +42,16 @@ export function readTechniques(directory = root) {
       ]) {
         if (!Array.isArray(t[field]))
           throw new Error(`Expected a list: ${path}:${field}`);
+        if (
+          field !== "projects" &&
+          t[field].some(
+            (value) =>
+              typeof value !== "string" || !value.trim() || /^\d+$/.test(value),
+          )
+        )
+          throw new Error(
+            `Expected nonempty descriptive strings: ${path}:${field}`,
+          );
       }
       if (!Array.isArray(t.lineage?.source_urls))
         throw new Error(`Missing sources: ${path}`);

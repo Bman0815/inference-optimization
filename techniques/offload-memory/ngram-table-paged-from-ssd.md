@@ -53,8 +53,7 @@ lineage:
   credit:
     - Unsloth (@danielhanchen)
     - ggml-org (llama.cpp)
-    - Niko1221 (@coldniko
-    - Strata)
+    - Niko1221 (@coldniko, Strata)
     - alesha-pro (@superalesha)
     - Peasant Smith (Project Maya)
     - the project team (dsx)

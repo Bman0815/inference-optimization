@@ -48,8 +48,7 @@ lineage:
     DeepSeek runner, 2026-10-18), then ported to Volta with OCP E4M3 scales; the Volta source
     comment says 'dsx-amd cb_quant, OCP E4M3 here'."
   credit:
-    - project contributors (dsx-amd
-    - volta)
+    - project contributors (dsx-amd, volta)
   confidence: high
   source_urls: []
 ---

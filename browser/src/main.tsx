@@ -882,7 +882,7 @@ function TagLinks({
   tags: string[];
   reported: string[];
 }) {
-  const values = tags?.length ? tags : reported || [];
+  const values = tags || [];
   return (
     <section className="tag-section">
       <Text fw={650} mb="xs">
@@ -903,7 +903,7 @@ function TagLinks({
         </div>
       ) : (
         <Text size="sm" c="dimmed">
-          Not specified
+          {reported?.length ? "No specific tags" : "Not specified"}
         </Text>
       )}
       {reported?.length > 0 && reported.join("|") !== values.join("|") && (
@@ -1062,7 +1062,10 @@ function Reader({ id, route }: { id: string; route: Route }) {
                   },
                 }}
               >
-                {t.body || ""}
+                {(t.body || "").replace(
+                  /^<!-- (?:BEGIN|END) GENERATED REFERENCES -->\s*$/gm,
+                  "",
+                )}
               </ReactMarkdown>
             </article>
             <aside className="reader-aside">

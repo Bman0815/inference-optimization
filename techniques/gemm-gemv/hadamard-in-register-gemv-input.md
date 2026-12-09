@@ -51,8 +51,7 @@ lineage:
     q4x and q38x sessions.
   credit:
     - turboderp (ExLlamaV3)
-    - Tseng et al. / Cornell RelaxML (QuIP#
-    - QTIP)
+    - Tseng et al. / Cornell RelaxML (QuIP#, QTIP)
     - q4x and q38x agent sessions (the project team)
   confidence: medium
   source_urls:

@@ -48,8 +48,7 @@ lineage:
   credit:
     - Indras-Mirror
     - Niko1221 and the Strata contributors (Xolotl)
-    - IST-DASLab (RCO
-    - Helcig & Alistarh)
+    - IST-DASLab (RCO, Helcig & Alistarh)
     - dsx
   confidence: high
   source_urls:

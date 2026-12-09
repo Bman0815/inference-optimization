@@ -38,8 +38,7 @@ lineage:
   origin: Original to the project's Muse team (bf16proj v15 occupancy probe, 2026-10-23); the API is
     NVIDIA's CUDA runtime.
   credit:
-    - the project's Muse team (Dev 2
-    - Dev 5 and the sass-gemm m128 worker)
+    - the project's Muse team (Dev 2, Dev 5 and the sass-gemm m128 worker)
   confidence: high
   source_urls: []
 ---

@@ -56,8 +56,7 @@ lineage:
   credit:
     - the project team (gate)
     - sass-lab and sass-gemm Claude agents
-    - Scott Gray (maxas
-    - prior art)
+    - Scott Gray (maxas, prior art)
   confidence: high
   source_urls:
     - https://github.com/NVlabs/cuda-oxide.git

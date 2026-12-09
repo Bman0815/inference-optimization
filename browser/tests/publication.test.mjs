@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { hardwareTags } from "../scripts/tags.mjs";
 import { readTechniques } from "../scripts/read-techniques.mjs";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
@@ -31,6 +32,48 @@ test("SQLite catalog exactly matches Markdown sources", () => {
     }
   } finally {
     db.close();
+  }
+});
+test("hardware facets identify devices without promoting measurements", () => {
+  assert.deepEqual(hardwareTags(["H200 SXM (sm_90a)", "700 W", "1,980 MHz"]), [
+    "H200",
+  ]);
+  assert.deepEqual(hardwareTags(["8xH200", "1,600-1,900 GiB host RAM"]), [
+    "H200",
+  ]);
+  assert.deepEqual(hardwareTags(["RTX 3090/4090", "RTX A6000", "A6000"]), [
+    "RTX 3090",
+    "RTX 4090",
+    "RTX A6000",
+  ]);
+  assert.deepEqual(
+    hardwareTags(["RTX 4080 SUPER", "Intel Arc A750", "AMD Instinct MI325X"]),
+    ["RTX 4080 SUPER", "Intel Arc A750", "MI325X"],
+  );
+  assert.deepEqual(
+    hardwareTags(["132 SMs", "128 GB DDR4", "no NVLink", "700 W"]),
+    [],
+  );
+  const parity = records.find((t) => t.id === "box-vs-judge-hardware-parity");
+  assert.deepEqual(parity.hardware, [
+    "H200 SXM (sm_90a)",
+    "700 W",
+    "1,980 MHz",
+  ]);
+  const sizing = records.find((t) => t.id === "hicache-host-kv-pool-sizing");
+  assert.deepEqual(sizing.hardware, [
+    "8x H200 SXM (sm_90a) NVLink node",
+    "1,600-1,900 GiB host RAM",
+  ]);
+  for (const t of records) {
+    for (const credit of t.lineage.credit || []) {
+      assert.equal(typeof credit, "string");
+      assert.equal(
+        (credit.match(/\(/g) || []).length,
+        (credit.match(/\)/g) || []).length,
+        t.id,
+      );
+    }
   }
 });
 test("source metadata covers all cited URLs and verified papers have titles", () => {
@@ -161,6 +204,19 @@ test("read-only API filters, sorts, paginates and resolves sources", async () =>
     assert.ok(
       meta.models.some((t) => t.name === "Qwen4-35B-A3B" && t.count > 0),
     );
+    assert.ok(
+      !meta.hardware.some((t) =>
+        ["1", "700 W", "980 MHz", "1,980 MHz", "600-1"].includes(t.name),
+      ),
+    );
+    const invalidHardware = await fetch(base + "/techniques?hardware=1").then(
+      (r) => r.json(),
+    );
+    assert.equal(invalidHardware.total, 0);
+    const parity = await fetch(
+      base + "/techniques/box-vs-judge-hardware-parity",
+    ).then((r) => r.json());
+    assert.deepEqual(parity.hardware_tags, ["H200"]);
     const exl3 = meta.sources.filter(
       (s) => s.name === "turboderp-org/exllamav3",
     );

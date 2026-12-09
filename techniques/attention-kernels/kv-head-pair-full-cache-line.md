@@ -47,8 +47,7 @@ lineage:
     - team Dev 1 (Muse kernel team)
     - vjeux
     - infraax (OKC team)
-    - tommyyliu (separate OKC entrant
-    - interior-tile result)
+    - tommyyliu (separate OKC entrant, interior-tile result)
   confidence: high
   source_urls:
     - https://github.com/infraax/okc-kernel-challenge

@@ -61,13 +61,9 @@ lineage:
     own adaptations (copy-engine pushes gated by cuStreamWaitValue, FP32 fixed-order sum, two-half
     split above the grouped-kernel crossover) and all measurements are original."
   credit:
-    - ByteDance (FLUX
-    - Comet)
+    - ByteDance (FLUX, Comet)
     - Triton-distributed / TileLink authors
-    - Muse serving team (codex-b
-    - codex-d
-    - Dev B
-    - Dev D)
+    - Muse serving team (codex-b, codex-d, Dev B, Dev D)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2406.06858

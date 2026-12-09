@@ -39,9 +39,7 @@ lineage:
     parallelize the requant under a $50 budget; DSX Dev 4 built and ran the pod pipeline, on DSX Dev
     3's calib5 calibration set."
   credit:
-    - dsx (DSX Dev 1
-    - DSX Dev 3
-    - DSX Dev 4)
+    - dsx (DSX Dev 1, DSX Dev 3, DSX Dev 4)
     - the project team
   confidence: high
   source_urls: []

@@ -54,8 +54,7 @@ lineage:
     judge never saw'."
   credit:
     - bobrenjc93 (OKC team)
-    - the project's Muse team (d16moe and smallt agents
-    - own proxy-fence cases)
+    - the project's Muse team (d16moe and smallt agents, own proxy-fence cases)
   confidence: high
   source_urls:
     - https://bobrenjc93.github.io/explanations/okc-kernels/

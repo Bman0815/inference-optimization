@@ -66,13 +66,10 @@ lineage:
     - Muse Dev 5 (the project team team)
     - Muse Dev B (serving)
     - dsx-amd session (project contributors)
-    - inclusionAI / vllm-project (Humming
-    - comparison)
+    - inclusionAI / vllm-project (Humming, comparison)
     - Meta FBGEMM (comparison)
-    - Neural Magic (Machete
-    - comparison)
-    - HazyResearch (ThunderKittens
-    - comparison)
+    - Neural Magic (Machete, comparison)
+    - HazyResearch (ThunderKittens, comparison)
   confidence: high
   source_urls:
     - https://github.com/NVIDIA/cutlass

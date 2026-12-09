@@ -56,8 +56,7 @@ lineage:
     donation negative results are our own; the ptxas pitfalls are from NVIDIA developer forum
     threads."
   credit:
-    - NVIDIA (PTX ISA
-    - CUTLASS)
+    - NVIDIA (PTX ISA, CUTLASS)
     - vjeux (Christopher Chedeau)
     - Muse decode-wf / WGS team (Claude and Codex sessions)
     - NVIDIA developer forum posters

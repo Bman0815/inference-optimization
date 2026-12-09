@@ -41,8 +41,7 @@ lineage:
     kernels (TensorRT-LLM tinygemm2, FlashInfer dense_bf16_gemm_warp_splitk, SGLang
     hopper_bf16_gemv), in which the activation never gates the weight stream.
   credit:
-    - the project's Muse kernel team (sass-gemm m1/m8 worker
-    - Dev 2 owner of bf16_proj)
+    - the project's Muse kernel team (sass-gemm m1/m8 worker, Dev 2 owner of bf16_proj)
     - NVIDIA TensorRT-LLM (tinygemm2 precedent)
     - FlashInfer (warp split-K GEMV precedent)
   confidence: high

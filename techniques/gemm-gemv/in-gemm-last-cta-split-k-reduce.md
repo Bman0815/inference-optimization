@@ -69,9 +69,7 @@ lineage:
     - NVIDIA CUTLASS
     - chenwainuo (OKC)
     - alygg77 (OKC)
-    - the project's Muse team (Dev 2
-    - Dev 5
-    - research agents)
+    - the project's Muse team (Dev 2, Dev 5, research agents)
   confidence: high
   source_urls:
     - https://github.com/NVIDIA/cutlass

@@ -47,8 +47,7 @@ lineage:
     academic work DynaExq (arXiv 2511.15015), SliceMoE (arXiv 2512.12990) and arXiv 2512.04476 (hot
     experts in HBM, per-expert bit widths). The dsx task-profile variant (issue #7) is dsx's."
   credit:
-    - Matt Mastracci (@mmastrac
-    - kindlingai)
+    - Matt Mastracci (@mmastrac, kindlingai)
     - DynaExq authors
     - SliceMoE authors
     - dsx

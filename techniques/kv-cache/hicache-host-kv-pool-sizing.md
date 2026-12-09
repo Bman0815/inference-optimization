@@ -11,9 +11,7 @@ summary: Size SGLang's pinned HiCache host KV pools so the worst-case sum over a
   cost nothing since the pool never filled.
 hardware:
   - 8x H200 SXM (sm_90a) NVLink node
-  - 1
-  - 600-1
-  - 900 GiB host RAM
+  - 1,600-1,900 GiB host RAM
 hardware_features:
   - pinned host memory (cudaHostAlloc) per rank
 model_features:

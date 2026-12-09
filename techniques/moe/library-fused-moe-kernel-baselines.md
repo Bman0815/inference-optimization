@@ -78,8 +78,7 @@ lineage:
     - FlashInfer contributors
     - NVIDIA TensorRT-LLM
     - IST-DASLab (Marlin; Elias Frantar et al.)
-    - vLLM project (fused_moe
-    - Humming)
+    - vLLM project (fused_moe, Humming)
     - alygg77
     - GiulianoIntelligence
   confidence: high

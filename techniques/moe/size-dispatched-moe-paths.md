@@ -77,11 +77,7 @@ lineage:
     grouped GEMM is also TensorRT-LLM's default NVFP4 x BF16 MoE on Hopper, found by research after
     the team built v11.
   credit:
-    - the project's Muse kernel team (Dev 5
-    - Dev D
-    - Dev 1
-    - Dev 4
-    - Codex MoE board)
+    - the project's Muse kernel team (Dev 5, Dev D, Dev 1, Dev 4, Codex MoE board)
     - NVIDIA TensorRT-LLM
     - Dao-AILab QuACK
     - NVIDIA CUTLASS

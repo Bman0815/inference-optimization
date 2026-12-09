@@ -62,10 +62,7 @@ lineage:
     cited where they were introduced. alygg77's public OKC repo used the same per-CTA globaltimer
     method and documented its register-spill cost."
   credit:
-    - the project team Muse kernel team (Dev 2
-    - Dev 3
-    - Dev 4
-    - Dev 5)
+    - the project team Muse kernel team (Dev 2, Dev 3, Dev 4, Dev 5)
     - project contributors (pocket-engine AMD sessions)
     - project contributors (Volta Main / Volta Scout)
     - alygg77

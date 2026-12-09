@@ -20,7 +20,7 @@ hardware_features:
   - bank-conflict padding (stride 17)
   - L1 prefetch
 model_features:
-  - MQA: 64 query heads share one 512-dim KV head used as both key and value
+  - "MQA: 64 query heads share one 512-dim KV head used as both key and value"
   - 128-token bf16 sliding window + top-512 compressed sparse rows chosen by an indexer
   - FP4 compressed KV rows (E2M1 + E4M3 scale per 16)
   - rope dim 64 with output rope undone in the merge

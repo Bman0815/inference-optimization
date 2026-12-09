@@ -33,8 +33,7 @@ lineage:
     Nanbeige4.3-33B; the matched comparison method is original to the dsx-nanbeige runtime work
     (Codex agent for the project team)
   credit:
-    - Luni (HF
-    - EXL3 4.00bpw quant)
+    - Luni (HF, EXL3 4.00bpw quant)
     - Nanbeige (model)
     - the project team
     - Codex agent (dsx-nanbeige)

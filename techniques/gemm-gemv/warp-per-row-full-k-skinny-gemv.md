@@ -81,8 +81,7 @@ lineage:
     - NVIDIA TensorRT-LLM
     - chenwainuo (OKC competitor)
     - infraax and iyerramji (OKC competitors)
-    - project contributors (pocket-engine
-    - Muse Dev 2)
+    - project contributors (pocket-engine, Muse Dev 2)
   confidence: high
   source_urls:
     - https://github.com/NVIDIA/TensorRT-LLM/pull/20625

@@ -58,8 +58,7 @@ lineage:
     - Unsloth (Daniel and Michael Han)
     - ikawrakow (llama.cpp IQ formats)
     - Georgi Gerganov / ggml-org
-    - Peasant Smith (@PeasantSmith / mw00
-    - Project Maya)
+    - Peasant Smith (@PeasantSmith / mw00, Project Maya)
     - dsx
   confidence: high
   source_urls:

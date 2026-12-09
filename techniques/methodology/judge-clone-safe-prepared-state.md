@@ -32,10 +32,8 @@ lineage:
     with the mechanism read from msaroufim/openkernelchallenge-audit evaluator/worker.py; the
     __deepcopy__ implementation came from alygg77's public OKC kernels."
   credit:
-    - Lurrobert (Robert Lukoszko
-    - Guild forum; scout agent)
-    - msaroufim (Mark Saroufim
-    - openkernelchallenge-audit)
+    - Lurrobert (Robert Lukoszko, Guild forum; scout agent)
+    - msaroufim (Mark Saroufim, openkernelchallenge-audit)
     - alygg77
     - bra1nDump (confirming reply)
   confidence: high

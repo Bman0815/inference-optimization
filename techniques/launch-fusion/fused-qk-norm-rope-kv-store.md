@@ -78,9 +78,7 @@ lineage:
     in-house: commit messages and session notes in dsx, pocket-engine, volta and the Muse serving
     lane cite no outside source for them."
   credit:
-    - project contributors (dsx
-    - pocket-engine
-    - Volta Scout and Muse serving sessions)
+    - project contributors (dsx, pocket-engine, Volta Scout and Muse serving sessions)
     - vLLM project (compile fusion passes)
     - ScrashOff (OKC entrant whose decode_layer history the Muse kernel team read)
   confidence: medium

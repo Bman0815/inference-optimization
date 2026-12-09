@@ -66,10 +66,8 @@ lineage:
     switches and their verdicts are vjeux's (okc-2026, v298 flag comments). The warp-specialized
     register budget (104-register consumers via setmaxnreg) is taken from vjeux's working kernel.
   credit:
-    - the project's Muse kernel team (Codex dev agents
-    - swarm agents)
-    - vjeux (Christopher Chedeau
-    - okc-2026)
+    - the project's Muse kernel team (Codex dev agents, swarm agents)
+    - vjeux (Christopher Chedeau, okc-2026)
   confidence: high
   source_urls:
     - https://github.com/vjeux/okc-2026

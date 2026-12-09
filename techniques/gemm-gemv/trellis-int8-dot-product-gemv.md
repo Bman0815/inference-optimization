@@ -73,8 +73,7 @@ lineage:
     weight). qfnx ported dsx's kernel and added the INT8 MMA multi-row path and exact integer group
     sums.
   credit:
-    - Albert Tseng et al. (Cornell RelaxML
-    - QTIP)
+    - Albert Tseng et al. (Cornell RelaxML, QTIP)
     - turboderp (ExLlamaV3 / EXL3)
     - DSX Dev 3 (project contributors)
     - qfnx 'agent A' (Claude subagent)

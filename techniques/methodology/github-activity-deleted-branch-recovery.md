@@ -29,8 +29,7 @@ lineage:
     feed; the Claude sweep subagent switched to the repo activity endpoint, which kept the deleted
     refs"
   credit:
-    - Claude sweep subagent (Muse research
-    - 2026-11-01)
+    - Claude sweep subagent (Muse research, 2026-11-01)
     - ZhimaoL / Zhimao Liu (author of the recovered commits)
   confidence: high
   source_urls:

@@ -40,8 +40,7 @@ lineage:
   origin: Original to the project's Muse kernel team (Dev 1 wrote the turn-1 glue table, Dev D ran the
     boundary copy-ceiling probes and launch sweeps); no outside source is cited in the notes.
   credit:
-    - the project team Muse kernel team (Dev 1
-    - Dev D)
+    - the project team Muse kernel team (Dev 1, Dev D)
     - Muse Supervisor (kill lines)
   confidence: high
   source_urls: []

@@ -64,8 +64,7 @@ lineage:
     after pods without network burned money.
   credit:
     - the project team
-    - dsx agents (DSX Dev 1
-    - DSX Dev 3)
+    - dsx agents (DSX Dev 1, DSX Dev 3)
     - Muse serving team
     - Codex agents (Switchyard)
   confidence: high

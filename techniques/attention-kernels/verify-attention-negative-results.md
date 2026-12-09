@@ -66,10 +66,7 @@ lineage:
     records its own failed FA3-path attempts. The underlying ideas being tested (lazy rescaling,
     alpha==1 skips, swap-AB, cluster merge) are known flash-attention variants."
   credit:
-    - the project's Muse kernel team (Claude agents Dev 1
-    - Dev 3
-    - Dev 4
-    - Research)
+    - the project's Muse kernel team (Claude agents Dev 1, Dev 3, Dev 4, Research)
     - the project's Codex Muse team
     - Xuefeng Zhu (open-kernel-challenge repo)
   confidence: high

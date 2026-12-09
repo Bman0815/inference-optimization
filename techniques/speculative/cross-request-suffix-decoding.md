@@ -41,8 +41,7 @@ lineage:
   origin: SuffixDecoding (Snowflake AI Research, arXiv 2411.04975, NeurIPS 2025), shipped in
     Snowflake's Arctic Inference vLLM plugin and vLLM's suffix proposer
   credit:
-    - Snowflake AI Research (SuffixDecoding
-    - Arctic Inference)
+    - Snowflake AI Research (SuffixDecoding, Arctic Inference)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2411.04975

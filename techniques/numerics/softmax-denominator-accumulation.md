@@ -50,14 +50,11 @@ lineage:
     Muse team (Dev 3, Dev 4, Codex agents).
   credit:
     - Dao-AILab (FA3 softmax)
-    - vjeux / Christopher Chedeau (ones rows
-    - okc-2026)
+    - vjeux / Christopher Chedeau (ones rows, okc-2026)
     - lee101 (openkernels)
     - Muse team Dev 3 (FA_TCSUM)
     - Muse team Dev 4 (FA_F32EXP)
-    - Muse Codex agents (ownership tree
-    - fixtures
-    - bound accounting)
+    - Muse Codex agents (ownership tree, fixtures, bound accounting)
     - Muse swarm agents (native64 PV attempt)
   confidence: high
   source_urls:

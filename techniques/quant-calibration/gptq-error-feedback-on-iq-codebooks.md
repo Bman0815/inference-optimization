@@ -53,8 +53,7 @@ lineage:
     - Elias Frantar et al. (GPTQ)
     - Mart van Baalen et al. (GPTVQ)
     - Albert Tseng et al. (QuIP#)
-    - ikawrakow and the ggml authors (IQ codebooks
-    - imatrix)
+    - ikawrakow and the ggml authors (IQ codebooks, imatrix)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2210.17323

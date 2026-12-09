@@ -52,8 +52,7 @@ lineage:
     - Qwen team
     - vLLM project (recipes)
     - NVIDIA (NVFP4 format)
-    - the project team + Antigravity agents (q4x
-    - qfnx)
+    - the project team + Antigravity agents (q4x, qfnx)
   confidence: high
   source_urls:
     - https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4

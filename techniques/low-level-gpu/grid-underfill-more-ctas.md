@@ -16,7 +16,7 @@ hardware_features:
   - shared-memory and register occupancy limits
   - mma.sync INT8/FP16 tensor cores
 model_features:
-  - hyper-connections (HC x4 residual streams: hc_down_inject / hc_up_mix per layer)
+  - "hyper-connections (HC x4 residual streams: hc_down_inject / hc_up_mix per layer)"
 models:
   - Qwen4-35B-A3B
 bottleneck: memory bandwidth

@@ -45,9 +45,7 @@ lineage:
     related loops (a genetic-algorithm search by @RohanArun's team; per-shape Helion autotuning by
     bobrenjc93)."
   credit:
-    - the project's Muse team (Dev A
-    - Dev C
-    - Supervisor)
+    - the project's Muse team (Dev A, Dev C, Supervisor)
     - Optuna developers
     - Kernel Tuner (van Werkhoven et al.)
     - BaCO (Hellsten et al.)

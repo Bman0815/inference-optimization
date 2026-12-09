@@ -63,13 +63,10 @@ lineage:
     16-row design is Dev A's. It replaces Dao-AILab FA3 (as pinned in sgl-attn) on the DFlash verify
     path."
   credit:
-    - the project's Muse serving team (Dev A
-    - Dev C assembly
-    - attention port subagent)
+    - the project's Muse serving team (Dev A, Dev C assembly, attention port subagent)
     - the project's Muse kernel team (board kernel)
     - vjeux (okc-2026 base)
-    - Dao-AILab (FA3
-    - replaced)
+    - Dao-AILab (FA3, replaced)
     - RadixArk / LMSYS (DFlash2 drafter and serving reference)
   confidence: high
   source_urls:

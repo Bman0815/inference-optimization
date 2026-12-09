@@ -16,8 +16,7 @@ hardware_features:
   - warp shuffles
   - integer multiply-xorshift hash in registers
 model_features:
-  - large vocab 248
-  - 320
+  - large vocab 248,320
 models:
   - Qwen3.5-0.8B
   - Qwen3.5-2B
@@ -53,8 +52,7 @@ lineage:
     - Daniel Tarlow
     - Tom Minka
     - John Salmon et al. (Random123)
-    - Chris Wellons (skeeto
-    - lowbias32)
+    - Chris Wellons (skeeto, lowbias32)
     - project contributors (switchyard-cuda / pocket-engine sessions)
   confidence: medium
   source_urls:

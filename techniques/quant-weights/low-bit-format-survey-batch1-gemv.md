@@ -55,9 +55,7 @@ lineage:
     (IST-DASLab), ik_llama.cpp KT types, ggml IQ types, LLVQ. The decode cost model it is judged
     against is dsx's own (measured ISA rates on the test machine)."
   credit:
-    - Tseng and De Sa et al. (QTIP
-    - QuIP#
-    - YAQA)
+    - Tseng and De Sa et al. (QTIP, QuIP#, YAQA)
     - turboderp
     - Lee and Song (Q-Palette)
     - Egiazarian et al. (AQLM)
@@ -65,9 +63,7 @@ lineage:
     - van Baalen et al. / Qualcomm (GPTVQ)
     - Malinovskii et al. (HIGGS)
     - Guo et al. (FLUTE)
-    - Dan Alistarh's group / IST-DASLab (GSQ
-    - SLQ
-    - RCO)
+    - Dan Alistarh's group / IST-DASLab (GSQ, SLQ, RCO)
     - ikawrakow
     - DSX Dev 3
   confidence: high

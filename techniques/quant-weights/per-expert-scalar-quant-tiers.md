@@ -56,11 +56,9 @@ lineage:
     ternary proposal follows llama.cpp's IQ1_S design (ikawrakow).
   credit:
     - Niko1221 and the Strata contributors (Xolotl)
-    - ggml-org (Q2_0
-    - Q3_K)
+    - ggml-org (Q2_0, Q3_K)
     - ikawrakow (IQ1_S)
-    - project contributors (dsx
-    - volta)
+    - project contributors (dsx, volta)
   confidence: high
   source_urls:
     - https://github.com/Indras-Mirror/Xolotl

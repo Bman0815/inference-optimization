@@ -18,9 +18,7 @@ hardware_features:
   - FFMA
 model_features:
   - RoPE on sliding-window attention layers
-  - contexts up to 1
-  - "048"
-  - 576 positions
+  - contexts up to 1,048,576 positions
   - vision-tower rotary embedding
 models:
   - Muse Spark Open 816B-A42B NVFP4 (Open Kernel Challenge boards)

@@ -48,8 +48,7 @@ lineage:
     accumulator with it and the rest of this kernel were written by the qfnx dense-kernel agent; no
     outside source is cited in the transcript.
   credit:
-    - qfnx dense-kernel agent (agent B
-    - the project's agent swarm)
+    - qfnx dense-kernel agent (agent B, the project's agent swarm)
   confidence: medium
   source_urls: []
 ---

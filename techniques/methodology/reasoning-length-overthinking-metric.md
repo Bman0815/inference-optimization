@@ -38,8 +38,7 @@ lineage:
     quantization inflating reasoning length.
   credit:
     - the project team (research question)
-    - dsx agents (DSX Dev 1
-    - DSX Dev 3)
+    - dsx agents (DSX Dev 1, DSX Dev 3)
     - Lian et al. (arXiv 2606.25519)
     - Lotfi et al., Meta (arXiv 2606.00206)
     - authors of arXiv 2606.02011

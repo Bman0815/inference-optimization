@@ -52,8 +52,7 @@ lineage:
   credit:
     - IST-DASLab Marlin (Elias Frantar et al.)
     - vLLM
-    - NVIDIA (CUTLASS
-    - TensorRT-LLM)
+    - NVIDIA (CUTLASS, TensorRT-LLM)
     - Tri Dao / Dao-AILab (QuACK)
     - OpenAI Triton
     - FlashInfer

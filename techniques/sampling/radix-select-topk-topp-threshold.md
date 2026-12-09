@@ -19,8 +19,7 @@ hardware_features:
   - warp shuffles
   - 1024-thread blocks
 model_features:
-  - 248
-  - 320-token vocabulary
+  - 248,320-token vocabulary
 models:
   - Qwen3.5 0.8B-9B
   - Qwen3.8-27B

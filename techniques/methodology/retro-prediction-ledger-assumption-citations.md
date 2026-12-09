@@ -43,8 +43,7 @@ lineage:
     owned the cost model, Dev A measured the realization ratios.
   credit:
     - the project team (rule)
-    - Muse kernel team (Dev 6 model owner
-    - Dev A realization study)
+    - Muse kernel team (Dev 6 model owner, Dev A realization study)
     - Muse Supervisor
   confidence: high
   source_urls: []

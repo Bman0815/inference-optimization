@@ -65,8 +65,7 @@ lineage:
     form in sass-lab and Volta's subtract-then-scale rule are our own variants.
   credit:
     - NVIDIA FasterTransformer
-    - Elias Frantar et al. (Marlin
-    - IST-DASLab)
+    - Elias Frantar et al. (Marlin, IST-DASLab)
     - vLLM
     - Tri Dao / Dao-AILab (QuACK)
     - Microsoft (BitBLAS)

@@ -78,8 +78,7 @@ lineage:
     - Indras-Mirror / Niko1221 (Xolotl, dense-time anchor)
     - DeepSeek DeepInfer authors
     - Akshith Macharla (@akshithm_)
-    - project contributors (Volta Main
-    - q4x sessions)
+    - project contributors (Volta Main, q4x sessions)
   confidence: high
   source_urls:
     - https://akshithmacharla.vercel.app/blog/kv-cache-speculative-decoding/

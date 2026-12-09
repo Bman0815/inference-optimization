@@ -55,8 +55,7 @@ lineage:
     memory comes from the project's dsx (DeepSeek-V4.1) engine, reused by q4x's blueprint. The
     disjoint-cache rule is a contributor PR to Strata (Niko1221 / @coldniko).
   credit:
-    - the project team (dsx
-    - q4x)
+    - the project team (dsx, q4x)
     - Niko1221 / "@coldniko" and Strata contributors
     - GShard / DeepSpeed-MoE (expert parallelism)
   confidence: medium

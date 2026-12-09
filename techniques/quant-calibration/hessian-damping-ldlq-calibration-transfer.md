@@ -51,8 +51,7 @@ lineage:
   credit:
     - Elias Frantar et al. (GPTQ damping)
     - turboderp (exllamav3 LDLQ and sigma_reg)
-    - Jerry Chee et al. (QuIP
-    - LDLQ)
+    - Jerry Chee et al. (QuIP, LDLQ)
     - dsx V2 agent and DeepSeek Quant session
   confidence: high
   source_urls:

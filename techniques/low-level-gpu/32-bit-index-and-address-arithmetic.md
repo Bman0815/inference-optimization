@@ -22,9 +22,7 @@ hardware_features:
 model_features:
   - paged KV cache with page size 1
   - Gated DeltaNet chunked scan
-  - contexts up to 1
-  - "048"
-  - 576 tokens in the board tests
+  - contexts up to 1,048,576 tokens in the board tests
 models:
   - Muse Spark challenge model (Open Kernel Challenge attention and MoE boards)
   - Qwen3.5 9B/27B kernels (sass-lab cuda-oxide port)
@@ -79,8 +77,7 @@ lineage:
     against nvcc. The unsigned-row-address screen and the rejected MoE narrowing are the Muse Codex
     team's own measurements.
   credit:
-    - vjeux (Christopher Chedeau
-    - okc-2026)
+    - vjeux (Christopher Chedeau, okc-2026)
     - tivris (index-width audit hint on the Muse leader board)
     - the project's SASS Lab agents
     - the project's Muse Codex team agents

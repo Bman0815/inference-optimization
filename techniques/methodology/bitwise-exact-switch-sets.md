@@ -46,9 +46,7 @@ lineage:
     checkout, not built it.
   credit:
     - Niko1221 / @coldniko
-    - Strata contributors (148-nv round; Turing kernels by rafatxf
-    - imanu86
-    - xrip)
+    - Strata contributors (148-nv round; Turing kernels by rafatxf, imanu86, xrip)
   confidence: high
   source_urls:
     - https://github.com/Niko1221/Strata

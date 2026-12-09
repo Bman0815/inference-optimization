@@ -51,8 +51,7 @@ lineage:
     commits cite an outside source. Keeping a dequantized dense copy for compute-bound shapes is a
     common serving pattern, but no specific external origin appears in our sources.
   credit:
-    - project contributors (dsx AMD six-hour session
-    - E18/E20)
+    - project contributors (dsx AMD six-hour session, E18/E20)
     - project contributors (pocket-engine sessions)
   confidence: medium
   source_urls: []

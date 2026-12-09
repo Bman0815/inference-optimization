@@ -61,12 +61,8 @@ lineage:
   credit:
     - NVIDIA TensorRT-LLM XQA
     - SGLang Helion megakernel
-    - vjeux (Christopher Chedeau
-    - okc-2026)
-    - the project's Muse kernel team (Codex attention agent
-    - Dev 1
-    - Dev 3
-    - Dev 6 model)
+    - vjeux (Christopher Chedeau, okc-2026)
+    - the project's Muse kernel team (Codex attention agent, Dev 1, Dev 3, Dev 6 model)
   confidence: medium
   source_urls:
     - https://github.com/NVIDIA/TensorRT-LLM

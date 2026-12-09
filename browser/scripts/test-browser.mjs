@@ -166,6 +166,29 @@ try {
       await page.getByLabel("Filter by hardware").inputValue(),
       "RTX 3090",
     );
+    // Measurement details stay intact but never appear as clickable hardware tags.
+    await page.goto(base + "/#technique/box-vs-judge-hardware-parity");
+    await page
+      .getByRole("heading", { name: "Eval-box vs judge hardware parity study" })
+      .waitFor();
+    const hardware = page
+      .locator(".tag-section")
+      .filter({ hasText: "Hardware" })
+      .first();
+    assert.deepEqual(await hardware.locator(".facet-tag").allTextContents(), [
+      "H200",
+    ]);
+    await hardware.locator("summary").click();
+    assert.match(await hardware.innerText(), /1,980 MHz/);
+    assert.doesNotMatch(
+      await page.locator(".markdown").innerText(),
+      /GENERATED REFERENCES/,
+    );
+    assert.ok(
+      await page
+        .locator('.markdown a[href="#technique/judge-faithful-timing-replica"]')
+        .count(),
+    );
     // Actual public source title is searchable and visible in both surfaces.
     await page.goto(
       base + "/#sources?q=Online+normalizer+calculation+for+softmax",

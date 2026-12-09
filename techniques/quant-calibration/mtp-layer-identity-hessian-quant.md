@@ -40,8 +40,7 @@ lineage:
     (QFN_SPEC: MTP has no measured Hessians and uses identity) and patterns from q4x and dsx. The
     trellis quantizer is exllamav3's."
   credit:
-    - the project team and Claude/Codex agent sessions (q38x
-    - qfnx)
+    - the project team and Claude/Codex agent sessions (q38x, qfnx)
     - turboderp (exllamav3)
   confidence: medium
   source_urls:

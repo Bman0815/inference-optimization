@@ -44,8 +44,7 @@ lineage:
     source."
   credit:
     - turboderp (ExLlamaV3)
-    - Albert Tseng et al. (QTIP
-    - Cornell RelaxML)
+    - Albert Tseng et al. (QTIP, Cornell RelaxML)
     - q4x agent team (the project team)
   confidence: high
   source_urls:

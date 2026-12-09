@@ -55,11 +55,7 @@ lineage:
     2026-10-23, written up as Supervisor LESSONS 7b. The @!PT LDS fill pattern itself is discussed
     (with guesses only) in an NVIDIA developer forum thread.
   credit:
-    - the project's Muse team (Dev 1
-    - Dev 3
-    - Dev 4
-    - Dev 6
-    - Dev A)
+    - the project's Muse team (Dev 1, Dev 3, Dev 4, Dev 6, Dev A)
     - the project team Supervisor session
     - sass-gemm agent
   confidence: high

@@ -46,11 +46,7 @@ lineage:
     for plain readable source and the 1 MB size cap set the constraints.
   credit:
     - the project team
-    - Muse kernel team (design subagent; lanes rw
-    - lean
-    - dattn
-    - d16moe
-    - smallt; trunk)
+    - Muse kernel team (design subagent; lanes rw, lean, dattn, d16moe, smallt; trunk)
   confidence: high
   source_urls: []
 ---

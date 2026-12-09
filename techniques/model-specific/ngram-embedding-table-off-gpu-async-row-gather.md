@@ -85,8 +85,7 @@ lineage:
     - antirez (ds4)
     - mw00 / @PeasantSmith (Project Maya)
     - alesha-pro
-    - Unsloth (PLE quantization study
-    - IQ4_NL Engram)
+    - Unsloth (PLE quantization study, IQ4_NL Engram)
   confidence: high
   source_urls:
     - https://github.com/Enntity/sparkmodelbench

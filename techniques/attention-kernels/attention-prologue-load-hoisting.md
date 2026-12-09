@@ -71,10 +71,8 @@ lineage:
     the SGLang Helion megakernel recomputing only its own rows). The speculative sequence length and
     the warp-0 partition (FPART/PTPF/EARLYBAR) are vjeux's (okc-2026).
   credit:
-    - the project's Muse kernel team (Dev 3
-    - Research)
-    - vjeux (Christopher Chedeau
-    - okc-2026)
+    - the project's Muse kernel team (Dev 3, Research)
+    - vjeux (Christopher Chedeau, okc-2026)
     - NVIDIA TensorRT-LLM XQA (precedent)
     - the project's swarm agents (rejected variants)
   confidence: high

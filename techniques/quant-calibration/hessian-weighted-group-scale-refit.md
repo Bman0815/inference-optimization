@@ -48,8 +48,7 @@ lineage:
   credit:
     - dsx (implementation)
     - Indras-Mirror / Niko1221 (Xolotl GSQ design)
-    - MiaAI-Lab (@MiaAI_lab
-    - post_ldlq_sv)
+    - MiaAI-Lab (@MiaAI_lab, post_ldlq_sv)
     - turboderp (exllamav3 refit_scales)
   confidence: high
   source_urls:

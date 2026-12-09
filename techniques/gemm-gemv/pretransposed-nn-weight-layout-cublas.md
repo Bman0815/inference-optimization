@@ -49,13 +49,8 @@ lineage:
     loss on QKV M256.
   credit:
     - the project's Codex team (prefill)
-    - the project's Claude Muse devs (Dev 1
-    - Dev A
-    - Dev B
-    - Dev 2)
-    - iyerramji (open-kernel-challenge
-    - pooler data points
-    - from the 2026-11-01 extraction of public OKC repos)
+    - the project's Claude Muse devs (Dev 1, Dev A, Dev B, Dev 2)
+    - iyerramji (open-kernel-challenge, pooler data points, from the 2026-11-01 extraction of public OKC repos)
   confidence: high
   source_urls:
     - https://github.com/iyerramji/open-kernel-challenge

@@ -55,8 +55,7 @@ lineage:
     NVIDIA's cuda-oxide (cuda-rust) toolchain, which the project team pointed the SASS Lab session
     to.
   credit:
-    - Elias Frantar et al. (Marlin
-    - IST-DASLab)
+    - Elias Frantar et al. (Marlin, IST-DASLab)
     - Neural Magic / Red Hat (Machete)
     - ggml / llama.cpp authors (k-quant formats)
     - project contributors (pocket-engine sessions)

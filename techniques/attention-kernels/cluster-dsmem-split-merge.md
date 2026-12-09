@@ -63,12 +63,10 @@ lineage:
   credit:
     - Luo et al. (Hopper microbenchmarks)
     - DeepSeek (FlashMLA)
-    - vjeux (Christopher Chedeau
-    - okc-2026)
+    - vjeux (Christopher Chedeau, okc-2026)
     - ZhimaoL
     - alygg77
-    - the project's Muse kernel team (Dev 3
-    - swarm agents)
+    - the project's Muse kernel team (Dev 3, swarm agents)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2501.12084

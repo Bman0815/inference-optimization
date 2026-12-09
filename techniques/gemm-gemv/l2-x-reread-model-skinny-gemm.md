@@ -48,8 +48,7 @@ lineage:
     team.
   credit:
     - DeepSeek (DeepGEMM)
-    - the project's Muse team (research agent
-    - decode-wf membw probes)
+    - the project's Muse team (research agent, decode-wf membw probes)
   confidence: high
   source_urls:
     - https://github.com/deepseek-ai/DeepGEMM

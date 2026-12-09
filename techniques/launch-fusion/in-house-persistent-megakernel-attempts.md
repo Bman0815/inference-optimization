@@ -86,10 +86,7 @@ lineage:
     - Kog
     - MonoMoE authors
     - megabake author
-    - project contributors (Volta Main
-    - pocket-engine
-    - Muse Dev 4
-    - SASS GEMM sessions)
+    - project contributors (Volta Main, pocket-engine, Muse Dev 4, SASS GEMM sessions)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2512.22219

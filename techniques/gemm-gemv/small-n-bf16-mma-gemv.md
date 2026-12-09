@@ -63,10 +63,8 @@ lineage:
   credit:
     - q4x agent sessions (the project team)
     - q38x agent sessions (the project team)
-    - Niko1221 / @coldniko (Strata
-    - LFUSE)
-    - sfumato-ai (seppia
-    - unconfirmed)
+    - Niko1221 / @coldniko (Strata, LFUSE)
+    - sfumato-ai (seppia, unconfirmed)
   confidence: medium
   source_urls:
     - https://github.com/Niko1221/Strata

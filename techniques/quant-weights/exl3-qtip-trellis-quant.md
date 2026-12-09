@@ -77,8 +77,7 @@ lineage:
     the mcg and mul1 codebooks and its own kernels. q4x and dsx call or vendor exllamav3;
     MiaAI-Lab's exl3-fast-quant is a patched quantizer the q4x work also looked at.
   credit:
-    - Albert Tseng et al. (QTIP
-    - Cornell RelaxML)
+    - Albert Tseng et al. (QTIP, Cornell RelaxML)
     - turboderp (ExLlamaV3)
     - Luni (4.0 bpw Nanbeige pack)
     - MiaAI-Lab (exl3-fast-quant)

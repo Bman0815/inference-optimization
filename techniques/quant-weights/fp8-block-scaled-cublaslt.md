@@ -51,8 +51,7 @@ lineage:
     Microscaling format; the GEMMs are NVIDIA cuBLASLt's block-scaled modes. The engine integration
     (fused activation quantization, Hopper row padding, Blackwell conversion) is pocket-engine's.
   credit:
-    - DeepSeek (block-scaled FP8
-    - DeepGEMM)
+    - DeepSeek (block-scaled FP8, DeepGEMM)
     - Qwen team (FP8 checkpoints)
     - OCP Microscaling (MXFP8)
     - NVIDIA (cuBLASLt)

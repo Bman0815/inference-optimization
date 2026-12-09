@@ -50,10 +50,8 @@ lineage:
     - Unsloth (Daniel and Michael Han)
     - MoEQuant authors
     - EAQuant authors
-    - antirez (ds4 calibration prompts
-    - the base set)
-    - dsx (DSX Dev 1
-    - DSX Dev 3)
+    - antirez (ds4 calibration prompts, the base set)
+    - dsx (DSX Dev 1, DSX Dev 3)
   confidence: medium
   source_urls:
     - https://arxiv.org/abs/2505.03804

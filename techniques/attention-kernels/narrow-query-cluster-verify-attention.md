@@ -50,9 +50,7 @@ lineage:
     Fragment layouts come from the NVIDIA PTX ISA (mma.sync m16n8k16 section 9.7.16.5.8; wgmma
     Figures 155-156).
   credit:
-    - the project's Muse Codex team (Dev 3
-    - Dev 5
-    - Research)
+    - the project's Muse Codex team (Dev 3, Dev 5, Research)
     - NVIDIA PTX ISA
   confidence: high
   source_urls:

@@ -66,8 +66,7 @@ lineage:
     - vllm-project Humming authors
     - inclusionAI
     - Gaurav Jain (gauravjain14)
-    - the project's Muse team (research subagents
-    - Astra)
+    - the project's Muse team (research subagents, Astra)
   confidence: high
   source_urls:
     - https://gauravjain.bearblog.dev/grouped-gemm-imbalanced-experts-blackwell/

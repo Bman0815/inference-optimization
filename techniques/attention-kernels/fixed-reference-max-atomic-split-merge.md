@@ -56,8 +56,7 @@ lineage:
     - vjeux (Christopher Chedeau)
     - ZhimaoL
     - keell0renz
-    - Muse kernel team (Dev 3 research
-    - swarm agents for the rejected layouts)
+    - Muse kernel team (Dev 3 research, swarm agents for the rejected layouts)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2311.01282

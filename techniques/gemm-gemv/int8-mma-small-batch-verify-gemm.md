@@ -72,8 +72,7 @@ lineage:
     kernels (CUDA and Intel DPAS) are Niko1221's and contributors'. q4x's trellis T8 decode pipeline
     follows sfumato-ai's seppia persistent cp.async MoE kernels.
   credit:
-    - dsx sessions (project contributors
-    - expert-kernels worktree sub-agent)
+    - dsx sessions (project contributors, expert-kernels worktree sub-agent)
     - q4x agents
     - Niko1221 and Strata contributors
     - sfumato-ai (seppia)

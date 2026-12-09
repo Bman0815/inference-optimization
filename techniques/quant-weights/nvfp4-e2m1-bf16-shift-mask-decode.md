@@ -70,9 +70,7 @@ lineage:
     the GF(2) IMAD.SHL re-layout from bobrenjc93; the same shift/mask idea appears independently in
     triton_kernels and vLLM Marlin."
   credit:
-    - the project's Muse team (Dev 4
-    - analyst4
-    - hj lanes)
+    - the project's Muse team (Dev 4, analyst4, hj lanes)
     - vjeux (Christopher Chedeau)
     - alygg77
     - lee101

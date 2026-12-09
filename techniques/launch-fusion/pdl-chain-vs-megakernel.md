@@ -75,9 +75,7 @@ lineage:
     - vLLM
     - Cohere
     - PyTorch Helion team
-    - the project's Muse team (decode_layer devs
-    - hj Codex loop
-    - decode-wf agents)
+    - the project's Muse team (decode_layer devs, hj Codex loop, decode-wf agents)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2604.13327

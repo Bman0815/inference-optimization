@@ -62,8 +62,7 @@ lineage:
     - "@deepseek_ai (1,000 tok/s prefill target)"
     - Niko1221 / @coldniko (Strata)
     - syv-ai (HyperQwen)
-    - Codex (dsx prefill-1000 run
-    - Nanbeige run)
+    - Codex (dsx prefill-1000 run, Nanbeige run)
     - Muse serving team
   confidence: medium
   source_urls:

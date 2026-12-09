@@ -55,9 +55,7 @@ lineage:
     build split comes from vjeux's okc-2026 base.
   credit:
     - project contributors (Volta Main session)
-    - the project team Muse Spark Dev workers (Dev 4 owner
-    - Dev B
-    - Dev 5)
+    - the project team Muse Spark Dev workers (Dev 4 owner, Dev B, Dev 5)
     - vjeux (Christopher Chedeau)
   confidence: high
   source_urls:

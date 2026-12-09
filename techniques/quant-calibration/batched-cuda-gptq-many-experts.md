@@ -21,8 +21,7 @@ hardware_features:
   - batched GEMM
   - batched Cholesky / triangular solve
 model_features:
-  - "15"
-  - 360 routed experts of identical shape (gate/up 2304x5120, down 5120x2304)
+  - 15,360 routed experts of identical shape (gate/up 2304x5120, down 5120x2304)
   - one Hessian per expert
 models:
   - DeepSeek-V4.1-Flash-1017

@@ -64,8 +64,7 @@ lineage:
   credit:
     - Nils Graef
     - Andrew Wasielewski
-    - Matthew Clapp (FlashNorm
-    - OpenMachine)
+    - Matthew Clapp (FlashNorm, OpenMachine)
     - ZhimaoL
     - Kushagrabainsla
     - trxphxle

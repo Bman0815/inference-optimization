@@ -22,9 +22,7 @@ model_features:
   - MTP head
   - DSpark draft head
   - prompt-lookup drafts from long shared context
-  - large vocab 129
-  - 280 / 248
-  - 320
+  - large vocab 129,280 / 248,320
 models:
   - DeepSeek-V4.1-Flash-1017
   - Qwen4-35B-A3B

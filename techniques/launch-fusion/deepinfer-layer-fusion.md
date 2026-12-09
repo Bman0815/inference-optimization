@@ -51,9 +51,7 @@ lineage:
   origin: DeepSeek's open-source inference engine DeepInfer (deepseek-ai/DeepInfer), with its kernel
     libraries DeepGEMM (mega_mhc, bf16_mega_gate, Mega MoE) and TileKernels/TileLang ops.
   credit:
-    - DeepSeek (DeepInfer
-    - DeepGEMM
-    - TileKernels)
+    - DeepSeek (DeepInfer, DeepGEMM, TileKernels)
     - "@tianyi (Tianyi Cui), who announced the open-sourcing"
   confidence: high
   source_urls:

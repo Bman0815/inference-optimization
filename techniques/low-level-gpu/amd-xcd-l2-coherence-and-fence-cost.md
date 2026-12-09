@@ -60,9 +60,7 @@ lineage:
     2026-10-18).
   credit:
     - LLVM AMDGPU backend docs
-    - AMD ROCm (AITER
-    - hipBLASLt
-    - CK-tile)
+    - AMD ROCm (AITER, hipBLASLt, CK-tile)
     - vLLM ROCm authors (wvSplitKrc)
     - AMD Research (Fleet)
     - Kog (MI300X single-kernel engine blog)

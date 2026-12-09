@@ -64,8 +64,7 @@ lineage:
     FlashMLA comment. The cand88b, v38 and v41 placements and the bubble microbenchmark are original
     Muse-team work."
   credit:
-    - NVIDIA (CUDA PDL
-    - TensorRT-LLM)
+    - NVIDIA (CUDA PDL, TensorRT-LLM)
     - SGLang (sgl-project)
     - vLLM
     - FlashInfer

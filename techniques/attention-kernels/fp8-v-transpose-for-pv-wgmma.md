@@ -56,9 +56,7 @@ lineage:
     - DeepSeek (FlashMLA)
     - vjeux (Christopher Chedeau)
     - alygg77
-    - Muse kernel team (Dev 1
-    - Dev 3
-    - Codex dev agents)
+    - Muse kernel team (Dev 1, Dev 3, Codex dev agents)
     - the project's SASS GEMM agent session
   confidence: high
   source_urls:

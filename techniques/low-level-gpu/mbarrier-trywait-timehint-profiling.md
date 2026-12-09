@@ -43,8 +43,7 @@ lineage:
     passes a 10 ms hint (0x989680 ns); using it to clean instruction counts is the Muse team's own
     idea
   credit:
-    - NVIDIA (PTX ISA
-    - CUTLASS)
+    - NVIDIA (PTX ISA, CUTLASS)
     - Muse Dev 4 (hint measurements)
     - Muse research pass 2 (profiling use)
     - hj Codex lanes

@@ -66,10 +66,7 @@ lineage:
     - Khattak and Mikaitis
     - vjeux (Christopher Chedeau)
     - Xuefeng Zhu
-    - Muse kernel team (Dev 1
-    - Dev 5 / Dev A decode_layer
-    - Codex dev agents
-    - hj Codex lanes)
+    - Muse kernel team (Dev 1, Dev 5 / Dev A decode_layer, Codex dev agents, hj Codex lanes)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2407.08608

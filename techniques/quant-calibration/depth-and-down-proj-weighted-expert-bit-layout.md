@@ -66,8 +66,7 @@ lineage:
     Unsloth UD-IQ1_M and mapping UD's per-layer types onto integer-K trellis plans (q4x, qfnx), plus
     the Hessian proxy-error confirmation, are the project's projects' own.
   credit:
-    - Unsloth (Daniel Han
-    - Michael Han)
+    - Unsloth (Daniel Han, Michael Han)
     - Lucebox (down-proj bits on V4.1)
     - turboderp (ExLlamaV3 trellis)
     - the project team / q4x quant-lab agents

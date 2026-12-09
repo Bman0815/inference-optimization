@@ -65,8 +65,7 @@ lineage:
     - "@jmacftw (Jason McCartney, pointed to sparkmodelbench)"
     - Enntity (sparkmodelbench)
     - StargazerX0 (SpecPilot)
-    - project contributors (q4x
-    - qfnx)
+    - project contributors (q4x, qfnx)
   confidence: high
   source_urls:
     - https://github.com/Enntity/sparkmodelbench

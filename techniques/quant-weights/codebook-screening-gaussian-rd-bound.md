@@ -43,8 +43,7 @@ lineage:
     (T16, nibble tables, multiplier constants) and the 'compare against tuned scalars' rule are
     original to dsx.
   credit:
-    - Albert Tseng et al. (QTIP
-    - Cornell RelaxML)
+    - Albert Tseng et al. (QTIP, Cornell RelaxML)
     - LLVQ authors
     - Q-Palette authors (snu-mllab)
     - HIGGS authors

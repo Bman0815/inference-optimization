@@ -46,8 +46,7 @@ lineage:
     head-specific sigmoid gate after SDPA, used in Qwen3-Next and later Qwen models). Fusing it into
     the attention epilogue is pocket-engine's design; no outside source is cited for the fusion."
   credit:
-    - Zihan Qiu et al. (Qwen team
-    - gated attention)
+    - Zihan Qiu et al. (Qwen team, gated attention)
     - project contributors (pocket-engine sessions)
   confidence: medium
   source_urls: []

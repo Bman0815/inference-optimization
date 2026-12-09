@@ -51,8 +51,7 @@ lineage:
     model with random layout pads and same-cluster A/Bs is from the alygg77 team's public
     okc-muse-spark-kernels repo (H200_MEASURED_FACTS.md).
   credit:
-    - the project's Muse kernel team (attn-prof
-    - hj Codex lanes)
+    - the project's Muse kernel team (attn-prof, hj Codex lanes)
     - alygg77 team
   confidence: high
   source_urls:

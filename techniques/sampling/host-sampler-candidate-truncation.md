@@ -17,8 +17,7 @@ hardware:
 hardware_features:
   - multi-core host threads (std::thread::scope)
 model_features:
-  - large vocab 129
-  - 280
+  - large vocab 129,280
   - speculative verify rows
 models:
   - DeepSeek-V4.1-Flash-1017

@@ -47,8 +47,7 @@ lineage:
   credit:
     - the project team
     - q4x agents (Antigravity / Gemini sessions)
-    - dsx (bench/pcie.cu
-    - bench/RESULTS.md)
+    - dsx (bench/pcie.cu, bench/RESULTS.md)
   confidence: high
   source_urls: []
 ---

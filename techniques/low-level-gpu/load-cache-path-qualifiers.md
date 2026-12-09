@@ -65,9 +65,7 @@ lineage:
     helpers are original to sass-lab"
   credit:
     - NVIDIA CUTLASS
-    - DeepSeek (DeepEP
-    - DeepGEMM
-    - FlashMLA)
+    - DeepSeek (DeepEP, DeepGEMM, FlashMLA)
     - IST-DASLab (Marlin)
     - SGLang
     - GPU MODE NVFP4 GEMV leaders (gau.nernst and others)

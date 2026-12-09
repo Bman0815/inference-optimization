@@ -73,8 +73,7 @@ lineage:
     cap is lee101's (openkernels).
   credit:
     - the project's Muse kernel team (Dev 1)
-    - vjeux (Christopher Chedeau
-    - okc-2026)
+    - vjeux (Christopher Chedeau, okc-2026)
     - lee101 (openkernels)
     - FlashInfer (merge-states comparison)
   confidence: high

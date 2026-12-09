@@ -19,8 +19,7 @@ hardware_features:
   - INT8 mma.sync subset GEMV with fused per-CTA argmax/top-16 (q4x)
   - row gather into a compact matrix at load (qfnx)
 model_features:
-  - 248
-  - 320-token vocabulary
+  - 248,320-token vocabulary
   - MTP head sharing the main lm_head
   - small block drafter (DFlash2) whose head dominates its cost
   - BPE ids roughly frequency-ordered

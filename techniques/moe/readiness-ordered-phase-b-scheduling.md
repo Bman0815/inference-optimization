@@ -48,8 +48,7 @@ lineage:
   credit:
     - FlashInfer (flashinfer-ai)
     - DeepSeek (DeepGEMM)
-    - CMU Mirage project (MPK
-    - Cheng et al.)
+    - CMU Mirage project (MPK, Cheng et al.)
     - Cohere
     - HazyResearch
   confidence: high

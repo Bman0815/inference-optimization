@@ -68,8 +68,7 @@ lineage:
     vLLM/SGLang/FlashInfer. q4x's blueprint lists HyperQwen's fast GPU top-k as the model for its
     sampler.
   credit:
-    - project contributors (dsx gauntlet window
-    - Volta six-hour run)
+    - project contributors (dsx gauntlet window, Volta six-hour run)
     - project contributors (Volta Main session)
     - syv-ai (HyperQwen)
   confidence: high

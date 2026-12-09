@@ -50,8 +50,7 @@ lineage:
     RCO as 'Riemannian Coordinate Optimization'; our source records use 'Constrained'. Applying it
     over EXL3 trellis tile candidates ('Trellis-RCO') is q4x's.
   credit:
-    - Helcig and Alistarh / IST-DASLab (RCO
-    - GSQ)
+    - Helcig and Alistarh / IST-DASLab (RCO, GSQ)
     - "@superalesha (Alexey Fateev; Strata, GSQ-RCO Qwen4 builds)"
     - MiaAI-Lab (exl3-fast-quant)
     - turboderp (exllamav3)

@@ -62,10 +62,8 @@ lineage:
     Strata, its scale placement rule, the CPU kernels and the FP4-Local converter are Strata's,
     after a community fork whose author measured the PCIe share sweep.
   credit:
-    - NVIDIA (ModelOpt
-    - NVFP4 checkpoints)
-    - ggml-org / llama.cpp (mmq.cuh NVFP4
-    - ggml_vec_dot_nvfp4_q8_0)
+    - NVIDIA (ModelOpt, NVFP4 checkpoints)
+    - ggml-org / llama.cpp (mmq.cuh NVFP4, ggml_vec_dot_nvfp4_q8_0)
     - Niko1221 and Strata contributors
     - Maximilian228 (ready-made GPTQ packs)
     - jpezzulli (OrcaRouter NVFP4 test checkpoint)

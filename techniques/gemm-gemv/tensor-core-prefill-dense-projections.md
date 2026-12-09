@@ -59,8 +59,7 @@ lineage:
     qfnx, built by the project's agent sessions.
   credit:
     - syv-ai / Mads Henrichsen and HyperQwen contributors
-    - qfnx sessions (project contributors Opus 'qfn-claude' + Codex 'qfn-codex'
-    - orchestrated from Antigravity)
+    - qfnx sessions (project contributors Opus 'qfn-claude' + Codex 'qfn-codex', orchestrated from Antigravity)
   confidence: high
   source_urls:
     - https://github.com/syv-ai/HyperQwen

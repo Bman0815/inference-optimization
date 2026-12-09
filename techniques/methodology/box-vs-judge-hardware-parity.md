@@ -11,8 +11,7 @@ summary: Before trusting local numbers, verify that rented eval boxes match the 
 hardware:
   - H200 SXM (sm_90a)
   - 700 W
-  - 1
-  - 980 MHz
+  - 1,980 MHz
 hardware_features: []
 model_features: []
 models:

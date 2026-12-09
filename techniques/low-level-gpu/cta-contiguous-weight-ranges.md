@@ -46,8 +46,7 @@ lineage:
   origin: "Original to the project's Muse team: measured by the Muse Supervisor's decode-wf okctl
     probes on 2026-10-29 with per-CTA %globaltimer stamps."
   credit:
-    - the project's Muse team (Muse Supervisor
-    - decode-wf okctl)
+    - the project's Muse team (Muse Supervisor, decode-wf okctl)
   confidence: high
   source_urls: []
 ---

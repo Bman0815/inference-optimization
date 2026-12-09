@@ -75,9 +75,7 @@ lineage:
     Original to the project's projects as applied.
   credit:
     - Muse Dev 1 / Dev 3 (attention)
-    - project contributors (pocket-engine
-    - Volta Main
-    - SASS Lab sessions)
+    - project contributors (pocket-engine, Volta Main, SASS Lab sessions)
     - q4x agent swarm
   confidence: high
   source_urls:

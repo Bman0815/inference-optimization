@@ -45,8 +45,7 @@ lineage:
     local runtime doing it. Closest published work: DynaExq, HOBBIT, arXiv 2512.04476 (CXL near-data
     processing), SliceMoE, MC#."
   credit:
-    - project contributors sessions (dsx
-    - Volta Main)
+    - project contributors sessions (dsx, Volta Main)
     - DynaExq authors
     - HOBBIT authors
     - SliceMoE authors

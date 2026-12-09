@@ -58,8 +58,7 @@ lineage:
     - Han Guo et al. (FLUTE)
     - chenwainuo (OKC public repo LUT experiment)
     - the project's Codex team (Muse kernel)
-    - project contributors (Volta Main and Volta Scout sessions
-    - dsx-amd)
+    - project contributors (Volta Main and Volta Scout sessions, dsx-amd)
   confidence: high
   source_urls:
     - https://arxiv.org/abs/2407.10960

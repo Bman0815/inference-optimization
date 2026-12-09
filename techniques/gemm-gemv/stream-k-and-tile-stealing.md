@@ -71,8 +71,7 @@ lineage:
     - Duane Merrill
     - Cris Cecka
     - Michael Garland
-    - John D. Owens (NVIDIA
-    - Stream-K)
+    - John D. Owens (NVIDIA, Stream-K)
     - NVIDIA CUTLASS
     - DeepSeek (DeepGEMM mega_moe)
     - keell0renz

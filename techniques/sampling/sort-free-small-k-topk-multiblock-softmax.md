@@ -17,8 +17,7 @@ hardware_features:
   - warp shuffles
   - multi-block grid per row
 model_features:
-  - 248
-  - 320-token vocabulary
+  - 248,320-token vocabulary
   - MTP and DFlash2 drafts verified at T > 0
 models:
   - Qwen3.8-27B (W4A16 AutoRound / AWQ)
@@ -56,8 +55,7 @@ lineage:
   credit:
     - syv-ai / mhenrichsen (HyperQwen)
     - the project team (fork the project team/HyperQwen)
-    - project contributors (q4x
-    - q38x)
+    - project contributors (q4x, q38x)
   confidence: high
   source_urls:
     - https://github.com/syv-ai/HyperQwen

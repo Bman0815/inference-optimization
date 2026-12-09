@@ -58,11 +58,8 @@ lineage:
     those designs.
   credit:
     - Nathen Fernandes (NathenFernandes/muse-bf16-proj)
-    - vjeux (Christopher Chedeau
-    - okc-2026)
-    - the project's Muse team (Codex bf16 board
-    - Dev B
-    - Supervisor)
+    - vjeux (Christopher Chedeau, okc-2026)
+    - the project's Muse team (Codex bf16 board, Dev B, Supervisor)
   confidence: high
   source_urls:
     - https://github.com/NathenFernandes/muse-bf16-proj

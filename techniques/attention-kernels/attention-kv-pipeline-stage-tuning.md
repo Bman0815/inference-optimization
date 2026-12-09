@@ -64,10 +64,8 @@ lineage:
     team; the L2 prefetch idea came from the team's research_literature.md, and FlashMLA's L2::256B
     load hints were the cited precedent.
   credit:
-    - vjeux (Christopher Chedeau
-    - okc-2026)
-    - the project's Muse kernel team (Codex Dev 4 / Dev 5
-    - Claude Dev 3)
+    - vjeux (Christopher Chedeau, okc-2026)
+    - the project's Muse kernel team (Codex Dev 4 / Dev 5, Claude Dev 3)
     - DeepSeek FlashMLA (L2 hint precedent)
   confidence: high
   source_urls:

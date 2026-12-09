@@ -50,8 +50,7 @@ lineage:
     (EXPERIMENTS.md M1-M22); product-LUT variant from chenwainuo's public OKC repo;
     constant-parameter scales tried by the project's Muse Codex lanes.
   credit:
-    - Kushagrabainsla (KB
-    - OKC team)
+    - Kushagrabainsla (KB, OKC team)
     - chenwainuo (OKC team)
     - the project's Muse team (Codex hill-climb lanes cta2 / bytes / alygg / d16moe)
   confidence: high
