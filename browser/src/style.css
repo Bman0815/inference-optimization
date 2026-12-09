@@ -123,13 +123,23 @@ a:focus-visible {
 .header nav button:hover {
   color: #0c6e58;
 }
-.api-link {
+.header-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.header-link {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-left: auto;
   font-size: 13px;
   color: #586462;
+  white-space: nowrap;
+}
+.header-link:hover {
+  color: var(--accent);
 }
 .shell {
   max-width: 1440px;
@@ -532,8 +542,16 @@ footer {
     height: 44px;
     gap: 16px;
   }
-  .api-link {
+  .header-links {
+    gap: 0;
     margin-left: 0;
+  }
+  .header-link {
+    justify-content: center;
+    width: 40px;
+  }
+  .header-link span {
+    display: none;
   }
   .shell {
     padding-top: 24px;
@@ -664,12 +682,12 @@ footer {
 .technique-row:focus-visible .row-chevron {
   color: var(--accent);
 }
-.api-link,
+.header-link,
 .brand {
   border-radius: 6px;
   min-height: 44px;
 }
-.api-link {
+.header-link {
   padding: 0 6px;
 }
 .reader-back {

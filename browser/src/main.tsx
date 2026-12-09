@@ -28,6 +28,7 @@ import {
   IconArrowLeft,
   IconChevronRight,
   IconCode,
+  IconBrandGithub,
   IconFilterOff,
   IconLayersIntersect,
   IconLink,
@@ -259,11 +260,31 @@ function App() {
               <IconLink size={17} /> Sources
             </button>
           </nav>
-          <Tooltip label="Read-only JSON API">
-            <Anchor href="/api/meta" className="api-link" target="_blank">
-              <IconCode size={17} /> API
-            </Anchor>
-          </Tooltip>
+          <div className="header-links">
+            <Tooltip label="Read-only JSON API">
+              <Anchor
+                href="/api/meta"
+                className="header-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Read-only JSON API"
+              >
+                <IconCode size={17} aria-hidden="true" /> <span>API</span>
+              </Anchor>
+            </Tooltip>
+            <Tooltip label="GitHub repository">
+              <Anchor
+                href="https://github.com/lxe/inference-optimization"
+                className="header-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub repository"
+              >
+                <IconBrandGithub size={18} aria-hidden="true" />{" "}
+                <span>GitHub</span>
+              </Anchor>
+            </Tooltip>
+          </div>
         </div>
       </header>
       <main className="shell" onClick={followLink}>
