@@ -9,7 +9,7 @@ The canonical corpus is `techniques/<category>/<id>.md`, with YAML frontmatter a
 - `GET /api/meta?include_sources=false`: available classes, hardware and model tags, plus the source count. Omit the parameter only when the full source catalog is needed.
 - `GET /api/techniques?q=...`: ranked full-text search; combine with `category`, `hardware`, `model`, and `source`.
 - `GET /api/techniques/:id`: full technique and references.
-- `GET /api/sources?q=...`: look up a paper, repository, or URL.
+- `GET /api/sources?q=...`: look up a paper, repository, or URL. Filter external references with `source_kind` (e.g. `paper`, `repository`, `web_page`).
 
 Read the full entry and its related techniques before drawing conclusions. Check the reported hardware, model, workload, and status of each observation.
 

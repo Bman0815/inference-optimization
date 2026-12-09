@@ -35,10 +35,10 @@ All endpoints return JSON and are read-only.
 
 | Endpoint | Parameters |
 | --- | --- |
-| `GET /api/meta` | Class counts, hardware and model tags, and source identifiers; pass `include_sources=false` to omit the source list |
+| `GET /api/meta` | Class counts, hardware and model tags, source type counts, and source identifiers; pass `include_sources=false` to omit the source list |
 | `GET /api/techniques` | `q`, `category`, `source`, `citation`, `hardware`, `model`, `sort` (relevance, name, category, source, newest, oldest), `match` (auto, all, any, literal), `limit`, `offset` |
 | `GET /api/techniques/:id` | Technique ID; includes Markdown body |
-| `GET /api/sources` | `q`, `kind` (project, external), `sort` (count, name, newest), `limit`, `offset` |
+| `GET /api/sources` | `q`, `kind` (project, external), `source_kind` (repository, paper, web_page, pull_request, issue, discussion, model, dataset, space, post), `sort` (count, name, newest), `limit`, `offset` |
 
 List endpoints return `{ total, items }`. The default limit is 24, capped at 100. Source identifiers are canonical strings from `/api/meta`; URL-encode them in queries. Repository file links, paper versions, and equivalent reference URLs are grouped under their canonical source. Older URL filters resolve to the same group; use `citation` for an exact original URL.
 
@@ -48,7 +48,7 @@ curl 'http://127.0.0.1:4174/api/techniques?q=attention&sort=newest&limit=5'
 
 ## Retrieval for agents
 
-Use `GET /api/meta?include_sources=false` to discover valid tags and classes without loading the full source catalog. The response retains `sourceCount`; omit the parameter for the full catalog, or use paginated `GET /api/sources` to look up specific sources. Hardware and model tags group explicitly named devices and model variants from the frontmatter; the original labels remain available in each technique's metadata for benchmark context.
+Use `GET /api/meta?include_sources=false` to discover valid tags and classes without loading the full source catalog. The response retains `sourceCount` and `sourceTypes` (external types and counts); omit the parameter for the full catalog, or use paginated `GET /api/sources` to look up specific sources. Hardware and model tags group explicitly named devices and model variants from the frontmatter; the original labels remain available in each technique's metadata for benchmark context.
 
 Free-text queries use SQLite FTS5 with stemming and relevance ranking that favors names, summaries and tags. By default, search first matches all meaningful query terms, then falls back to any term if no records match. The response's `match` field reports the mode used. Use `match=all` for strict matching, `match=any` for broad ranked retrieval, or `match=literal` for an exact substring such as a code identifier or URL. FTS5 is lexical retrieval, not vector similarity.
 
@@ -59,7 +59,7 @@ curl -G 'http://127.0.0.1:4174/api/techniques' \
   --data-urlencode 'sort=relevance'
 ```
 
-Read the full Markdown body of relevant results with `GET /api/techniques/:id`. To browse techniques associated with a cited URL, use its exact `source` identifier. Search `GET /api/sources?q=...` for a paper title, repository name or URL, then use the result's `id` as the source filter. The same evidence can be searched locally with `rg` in `techniques/`.
+Read the full Markdown body of relevant results with `GET /api/techniques/:id`. To browse techniques associated with a cited URL, use its exact `source` identifier. Search `GET /api/sources?q=...` for a paper title, repository name or URL, then use the result's `id` as the source filter. Narrow external references with `source_kind`, for example `GET /api/sources?kind=external&source_kind=paper`. The same evidence can be searched locally with `rg` in `techniques/`.
 
 ## Sources
 

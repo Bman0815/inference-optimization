@@ -109,7 +109,8 @@ const sources = [...sourceMap.values()].map((s) => {
     locator,
     title: external.title,
     title_status: external.title_status,
-    source_kind: external.kind,
+    source_kind:
+      s.kind === "external" ? external.kind || "web_page" : undefined,
     published: external.published,
     metadata_url: external.metadata_url,
     citation_urls: citationUrls.get(s.id) || [],
@@ -137,10 +138,22 @@ const categories = [...new Set(records.map((t) => t.category))]
   }));
 const app = express();
 app.disable("x-powered-by");
+const sourceTypes = Object.entries(
+  sources.reduce((counts, s) => {
+    if (s.kind === "external") {
+      const kind = s.source_kind;
+      counts[kind] = (counts[kind] || 0) + 1;
+    }
+    return counts;
+  }, {}),
+)
+  .map(([kind, count]) => ({ kind, count }))
+  .sort((a, b) => b.count - a.count || a.kind.localeCompare(b.kind));
 const facets = {
   total: records.length,
   categories,
   sourceCount: sources.length,
+  sourceTypes,
   hardware: tagFacets("hardware"),
   models: tagFacets("model"),
 };
@@ -152,6 +165,7 @@ const sourceOptions = sources
     kind: s.kind,
     count: s.count,
     title_status: s.title_status,
+    source_kind: s.source_kind,
     citation_urls: s.citation_urls,
   }))
   .sort((a, b) => a.id.localeCompare(b.id));
@@ -291,10 +305,13 @@ app.get("/api/techniques/:id", (req, res) => {
 });
 app.get("/api/sources", (req, res) => {
   const q = string(req.query.q).toLowerCase().trim(),
-    kind = string(req.query.kind);
+    kind = string(req.query.kind),
+    sourceKind = string(req.query.source_kind);
   const rows = sources.filter(
     (s) =>
       (!kind || s.kind === kind) &&
+      (!sourceKind ||
+        (s.kind === "external" && s.source_kind === sourceKind)) &&
       (!q || JSON.stringify(s).toLowerCase().includes(q)),
   );
   const sort = string(req.query.sort);

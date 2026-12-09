@@ -189,6 +189,65 @@ try {
         .locator('.markdown a[href="#technique/judge-faithful-timing-replica"]')
         .count(),
     );
+    // Source type buttons select exact external kinds, preserve search, and
+    // reset the subtype when returning to all projects or external sources.
+    await page.goto(base + "/#sources?kind=external");
+    await waitForRows(page, ".source-row");
+    const externalGroup = page.getByRole("group", {
+      name: "External reference type",
+    });
+    for (const [button, kind, badge] of [
+      ["Repositories", "repository", "Repository"],
+      ["Papers", "paper", "Paper"],
+      ["Websites", "web_page", "Web page"],
+    ]) {
+      const selected = externalGroup.getByRole("button", {
+        name: button,
+        exact: true,
+      });
+      await selected.click();
+      await page.waitForURL(new RegExp("source_kind=" + kind));
+      await waitForRows(page, ".source-row");
+      assert.equal(await selected.getAttribute("aria-pressed"), "true");
+      const badges = await page
+        .locator(".source-row .mantine-Badge-root")
+        .allTextContents();
+      assert.ok(
+        badges.length > 0 &&
+          badges.every((text) => text.toLowerCase() === badge.toLowerCase()),
+      );
+      await assertNoOverflow(page);
+    }
+    await page
+      .getByRole("group", { name: "Source type", exact: true })
+      .getByRole("button", { name: /^Projects/ })
+      .click();
+    await waitForRows(page, ".source-row");
+    assert.ok(!page.url().includes("source_kind="));
+    assert.equal(await externalGroup.count(), 0);
+    await page
+      .getByRole("group", { name: "Source type", exact: true })
+      .getByRole("button", { name: /^External/ })
+      .click();
+    await externalGroup
+      .getByRole("button", { name: "Papers", exact: true })
+      .click();
+    await page
+      .getByRole("textbox", { name: "Search library" })
+      .fill("Online normalizer calculation for softmax");
+    await page.waitForResponse(
+      (r) =>
+        r.url().includes("/api/sources?") &&
+        r.url().includes("Online+normalizer"),
+    );
+    await waitForRows(page, ".source-row");
+    assert.equal(
+      await externalGroup
+        .getByRole("button", { name: "Papers", exact: true })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    await assertNoOverflow(page);
     // Actual public source title is searchable and visible in both surfaces.
     await page.goto(
       base + "/#sources?q=Online+normalizer+calculation+for+softmax",
