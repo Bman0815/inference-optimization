@@ -1,6 +1,6 @@
 # Inference Techniques
 
-798 techniques for making LLM inference faster and more efficient, collected from engine implementations, research papers, and benchmark experiments. Includes what worked, what failed, and the conditions behind the results.
+A growing library of techniques for making LLM inference faster and more efficient, collected from engine implementations, research papers, and benchmark experiments. Includes what worked, what failed, and the conditions behind the results.
 
 **[Browse the library →](https://inference-optimization.lxe.co/)**
 
