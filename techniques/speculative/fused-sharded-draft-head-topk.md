@@ -64,14 +64,13 @@ projects:
     date: 2026-11-17
     result: upstream +0.4-4.6% on ShareGPT, but only for sampled top-k verification; the greedy judge
       never runs it
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: unknown
     result: "3x MI50, GLM5-family, 5-layer drafter, 154,880-row Q6_K head split 3 ways: draft 7.127 ->
       6.264 ms per round (-12.1%), acceptance 1.410 -> 1.211 tokens per round (-14.1%), 50.11 ->
       52.16 ms/token (+4.1%); requests 2 and 3 HTTP 400 \"170 kernel launch(es) failed\", 2 of 2
       windows"
-drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: "q4x's fused top-16 head followed sfumato-ai/seppia (PR #22: fused gemv_topk with
     warp-bitonic top-16 and an adaptive DFlash2 shortlist), a bare-metal sm_86 Qwen4 engine pointed
@@ -85,7 +84,7 @@ lineage:
     - project contributors (Volta Main session)
     - "SGLang contributors (PRs #50244, #46080, #50084, #50032, #50718)"
     - "Pareton (proxy judge notes, PRs #219-#224)"
-    - project contributors (Maya engine)
+    - Bman0815 (@Bman0815, Project Maya MI50 measurements)
     - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
   source_urls:
@@ -96,6 +95,7 @@ lineage:
     - https://github.com/sgl-project/sglang/pull/50244
     - https://github.com/sgl-project/sglang/pull/50718
     - https://x.com/FraZuppichini/status/2128867971699261661
+    - https://github.com/mw00/project-maya
 ---
 
 > Drafted by an AI agent (DeepSeek V4.1 Flash, build 1017) from measured results; every number
@@ -242,6 +242,7 @@ gated to 128 experts.
 - [\[Perf\] DFLASH: Verify top-k sampled batches on the all-gathered top-k support (opt-in)](<https://github.com/sgl-project/sglang/pull/50244>)
 - [\[Perf\] \[NVIDIA\] moe: Reduce Marlin alignment launches for medium decode batches](<https://github.com/sgl-project/sglang/pull/50718>)
 - [Post by @FraZuppichini](<https://x.com/FraZuppichini/status/2128867971699261661>)
+- [mw00/project-maya](<https://github.com/mw00/project-maya>)
 
 ## Related techniques
 

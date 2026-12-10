@@ -276,7 +276,11 @@ test("read-only API filters, sorts, paginates and resolves sources", async () =>
           match: "literal",
         }),
     ).then((r) => r.json());
-    assert.equal(exact.total, 12);
+    const expectedExact = records.filter((t) =>
+      (JSON.stringify(t) + "\n" + t.body).includes("arxiv.org/abs/2406.11235"),
+    ).length;
+    assert.equal(exact.total, expectedExact);
+    assert.ok(exact.total >= 13);
     const none = await fetch(
       base +
         "/techniques?" +
@@ -357,6 +361,52 @@ test("read-only API filters, sorts, paginates and resolves sources", async () =>
     const external = (
       await fetch(base + "/sources?kind=external&limit=1").then((r) => r.json())
     ).items[0];
+    let externalTotal = 0;
+    for (const { kind, count } of compactMeta.sourceTypes) {
+      const results = await fetch(
+        base +
+          "/sources?" +
+          new URLSearchParams({
+            kind: "external",
+            source_kind: kind,
+            limit: "100",
+          }),
+      ).then((r) => r.json());
+      assert.equal(results.total, count);
+      assert.ok(
+        results.items.every(
+          (s) => s.kind === "external" && s.source_kind === kind,
+        ),
+      );
+      externalTotal += count;
+    }
+    assert.equal(
+      externalTotal,
+      fullSources.filter((s) => s.kind === "external").length,
+    );
+    for (const kind of ["repository", "paper", "web_page"])
+      assert.ok(
+        compactMeta.sourceTypes.some(
+          (type) => type.kind === kind && type.count > 0,
+        ),
+      );
+    const specificPaper = await fetch(
+      base +
+        "/sources?" +
+        new URLSearchParams({
+          source_kind: "paper",
+          q: "Online normalizer calculation for softmax",
+        }),
+    ).then((r) => r.json());
+    assert.ok(
+      specificPaper.items.some(
+        (s) => s.source_kind === "paper" && s.title_status === "verified",
+      ),
+    );
+    const conflicting = await fetch(
+      base + "/sources?kind=project&source_kind=paper",
+    ).then((r) => r.json());
+    assert.equal(conflicting.total, 0);
     const refs = await fetch(
       base + "/techniques?" + new URLSearchParams({ source: external.id }),
     ).then((r) => r.json());

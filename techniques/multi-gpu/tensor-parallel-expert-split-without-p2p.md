@@ -23,7 +23,7 @@ hardware_features:
 model_features:
   - MoE with 288 routed experts per layer and top-8 routing
   - 45 layers, expert FFN width 2048 (IQ2_S)
-  - 744B total parameters with a small active set per token
+  - 321B total parameters with a small active set per token
 models:
   - GLM-5.3-Flash (IQ2_S tier)
 bottleneck: latency
@@ -35,43 +35,42 @@ related:
   - fused-sharded-draft-head-topk
   - deterministic-fixed-order-reductions
 projects:
-  - project: maya
+  - project: other:project-maya
     status: opt-in
     date: 2026-12-07
     result: "TP3 AR anchor 27.474 ms per token against 31.779 for the 15/15/15 layer split, 6
       process starts per arm, 0.39% spread, bit-exact 6/6 (30/30 logit gate, md5 be5cfa4e over 16
       decode positions x 154,880 logits)"
-  - project: maya
+  - project: other:project-maya
     status: default
     date: 2026-12-10
     result: "Refill off under TP3 (promotion budget 0 when tensor parallel is on) 26.873 -> 21.667
       ms per token, -5.206 ms and -19.4%, 3/3 rounds, byte-identical text; the same arm measured
       20.86 ms in a later session, while the 27.474 anchor itself ran at 98.11% VRAM hit and 6.02
       RAM fetches per token"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-10
     result: "Drafter in the TP3 window 33.95 ms per token (31.47 with the VRAM reserve off) against
       20.86 on the AR path - 89.6% of the round is the window, 31% of its rows are discarded, and
       even 100% acceptance gives 21.65 ms because a round of 74.90 ms yields only 3.46 rows"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-10
     result: "Draft head split over three ranks -0.86 ms per draft round (-12.1%) but acceptance
       -14.1% and token time +4.1%, because each rank's GEMV reduces differently at a different
       n_out; the engine also failed with HTTP 400 after the first request in 2/2 windows"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-10
     result: "Draft phase on the idle members -1.44 to -1.67 ms per draft round (head 3.91 -> 2.38
       ms) but the trunk went non-finite after 2 tokens in 3/3 runs"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-10
     result: "Staggering the TP3 window, copied from the layer-split path, cost +22.95 ms per round
       (+9.4 ms per token) as a second pass; the split path's overlap partner is the CPU-lane
       answer, which TP3 does not have"
-drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: The tensor-parallel layout is this project's own build on three MI50s, but the split axis
     is not - the upstream engine already gives every member all 45 layers and a slice of each
@@ -79,7 +78,7 @@ lineage:
     wired a drafter under this layout. This project opened that lock and then measured what each
     part costs. The drafter is the upstream DFlash2 block-diffusion head.
   credit:
-    - the project team
+    - Bman0815 (@Bman0815, Project Maya MI50 measurements)
     - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
   source_urls:
@@ -211,7 +210,7 @@ fully hidden to reach -0.94 ms per token, and the production fit turns that into
 
 ## Why it fits the hardware and the model
 
-The model is 744B parameters and does not fit on one 32 GB card, so some split is forced. On a link
+The model is 321B parameters and does not fit on one 32 GB card, so some split is forced. On a link
 without peer-to-peer every exchange is host-staged, which favours the layout with the fewest
 crossings per token. TP3 has no stage handoff at all - it pays 90 small collectives instead, and
 those are only 3.8-4.4% of the window. That is why TP3 wins the AR path: it keeps all three cards

@@ -70,14 +70,13 @@ projects:
     date: 2026-11-16
     result: balanced-tree slot combine killed on a cancellation fixture (sequential 0 vs balanced
       5.96e-8); slot-ordered variant killed on one differing element; both before timing
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: unknown
     result: "Serving path, model variant unknown, one 84-token prompt at temperature 0, 200 tokens,
       80 requests: 62 distinct answer texts (41 of the 48 measured); spread 1.02% median within one
       trajectory vs 17.28% across trajectories (19.12-22.68 ms/token). No reduction change; the
       result is a text_md5 gate that rejects unmatched A/B pairs"
-drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: original to these projects; each found it from its own reproducibility failures (no outside
     source cited in commits, docs or transcripts). Fixed-order split-K reduction is a standard
@@ -88,10 +87,11 @@ lineage:
     - the project team
     - Claude (pocket-engine; Volta Main and dsx sessions)
     - qfnx agent swarm
-    - project contributors (Maya serving path)
+    - Bman0815 (@Bman0815, Project Maya MI50 measurements)
     - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
-  source_urls: []
+  source_urls:
+    - https://github.com/mw00/project-maya
 ---
 
 > Drafted by an AI agent (DeepSeek V4.1 Flash, build 1017) from measured results; every number
@@ -250,6 +250,10 @@ patches this corpus records, and a process-level A/A would have attributed it to
   construction; the trajectory problem belongs to autoregressive decode.
 
 <!-- BEGIN GENERATED REFERENCES -->
+
+## References
+
+- [mw00/project-maya](<https://github.com/mw00/project-maya>)
 
 ## Related techniques
 

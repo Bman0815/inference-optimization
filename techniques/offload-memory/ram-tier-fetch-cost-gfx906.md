@@ -37,44 +37,43 @@ related:
   - expert-deferral-one-layer-late
   - hugepage-pinned-host-arena
 projects:
-  - project: maya
+  - project: other:project-maya
     status: default
     date: 2026-12-07
     result: "Tensor-parallel decode 6.02 RAM fetches per token at 98.11% VRAM hit, about 5.2 ms
       per token at 0.86 ms per fetch; the layer-split production path needs 0.07 fetches per token
       with 10,286 VRAM slots across its three stages and 2,544 slots in the RAM tier"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-09
     result: "Disk path switched off (every non-VRAM expert in a pinned slot, evictions off) removed
       about 333 reads per card over 3136 tokens and changed no bit (md5 9809bf89 on both arms), but
       moved the token only 37.10 -> 36.79 ms (0.31 ms), inside the block spread of that counter;
       the mode also pins 672 extra slots per card for no gain"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-10
     result: "Raising the RAM tier from 25 to 40 GB changed nothing - the fetch counts were
       integer-identical (9.01 / 5.01 / 4.16 / 3.34 / 5.53 per token) and the texts byte-identical,
       because the fetch count comes from the VRAM pool, not from the RAM tier"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-10
     result: "Shrinking VRAM from 96 to 70 GB costs 1.98 ms per token (6.1%) and drops the hit rate
       from 98.07% to 92.3%; at 60 GB the tier needs 2.40 fetches per token, 2.06 ms of fetch time"
-  - project: maya
+  - project: other:project-maya
     status: experimental
     date: 2026-12-10
     result: "A 30 GB pool (8,935 slots) needs 11.12 fetches per token and 10.85 ms of fetch plus
       collective wait, 38% of the GPU stream; a 28 GB pool (8,208 slots) needs 13.77 fetches and
       21.72 ms, 55% of the stream - the hit rate at those sizes was not measured"
-drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: The RAM tier, the frequency-based placement and the PCIe arm are the upstream engine's
     design; this project measured what they cost on gfx906 and where the price actually sits. The
     tier curve, the RAM-disk run, the disk-off arm and the per-fetch decomposition are this
     project's own experiments.
   credit:
-    - the project team
+    - Bman0815 (@Bman0815, Project Maya MI50 measurements)
     - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
   source_urls:

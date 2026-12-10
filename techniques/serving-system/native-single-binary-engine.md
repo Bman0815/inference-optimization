@@ -17,18 +17,21 @@ hardware:
   - MI325X (gfx942)
   - L4
   - RTX 4090
+  - 2x RTX 3090 (sm_86)
 hardware_features:
   - kernels compiled by nvcc/hipcc in build.rs (no JIT)
   - cuBLAS/hipBLAS
 model_features:
   - Qwen3.5/Qwen3.8 hybrid Gated DeltaNet + full attention
   - built-in MTP layer
+  - Nanbeige4.3-3B looped transformer + DFlash2
 models:
   - Qwen3.5-0.8B
   - Qwen3.5-2B
   - Qwen3.5-4B
   - Qwen3.5-9B
   - Qwen3.8-27B
+  - Nanbeige4.3-3B
 bottleneck: latency/launch
 related:
   - trim-vllm-startup-warmups
@@ -55,6 +58,13 @@ projects:
     result: L4 launch to first streamed content 33.8 s (2B) and 43.5 s (4B) with no Python, Torch or
       CRIU in the serving process; peak throughput far below vLLM, which led to the fused CUDA
       engine that became pocket-engine
+  - project: nbx
+    status: default
+    date: 2026-12-09
+    result: "2x RTX 3090 at 230 W, Nanbeige4.3-3B Q4_K_M, exact same CUDA engine (T=0.6,
+      max_tokens=384): 1-stream decode 434.9 -> 483.4 tok/s (+11.1%), 2x concurrent sum decode
+      642.0 -> 716.8 tok/s (+11.6%), cached TTFT 11.5 -> 8.7 ms (even while doubling context 32K ->
+      64K)"
 lineage:
   origin: "Original to the project's projects: the project team asked the switchyard agents to 'rip
     out the parts ... rewrite the whole thing in Rust' (2026-10-10); switchyard's first native
@@ -179,6 +189,21 @@ process start. So the remaining cold start is the network transfer, not the engi
 slow (8 calls of 32 tokens: 2B 82.7 tok/s, 4B 33.5 tok/s, 4B first-content p95 6.79 s); the final mixed-length engine
 served the same bursts at 110.6 and 80.5 tok/s (4B p95 2.21 s), with equal-length bursts unchanged at about 160 (2B)
 and 116 (4B) tok/s. Proxy arrival times split each 8-call burst into native batches of 1 and 7 rows, or 3 and 5.
+
+**nbx controlled A/B: native Rust server vs. thin Python IPC wrapper (`2x RTX 3090`, 230 W, Nanbeige4.3-3B `Q4_K_M`,
+`max_tokens=384`, identical CUDA engine and kernels):**
+
+| Server (`--devices 0,1`) | Mode | 1-Stream Decode (e2e) | 2x Concurrent Sum Decode | 2x Aggregate e2e | Cached TTFT |
+|---|---|---:|---:|---:|---:|
+| Pure-Rust `nbx serve` (`64K` ctx) | `T=0.6` | **483.4 tok/s** (`478.5`) | **716.8 tok/s** (`449.2 + 267.6`) | **511.1 tok/s** | **8.7 ms** |
+| Pure-Rust `nbx serve` (`64K` ctx) | `T=1.0` | 406.9 tok/s (`380.2`) | **675.2 tok/s** (`405.4 + 269.8`) | **512.7 tok/s** | 11.4 ms |
+| Python `serve.py` IPC wrapper (`32K` ctx) | `T=0.6` | 434.9 tok/s (`403.9`) | 642.0 tok/s (`400.9 + 241.1`) | 449.5 tok/s | 11.5 ms |
+| Python `serve.py` IPC wrapper (`32K` ctx) | `T=0.0` | 413.1 tok/s (`385.7`) | 627.5 tok/s (`358.3 + 269.2`) | 535.2 tok/s | 10.3 ms |
+
+Even when the GPU engine is already native Rust/CUDA, replacing a minimal Python stdin/stdout JSON-IPC HTTP wrapper
+with an in-process Axum + `tokenizers` server (1 OS worker thread per GPU, zero IPC serialization) lifted 1-stream
+decode by **+11.1%** (`434.9 -> 483.4 tok/s`), 2x sum decode by **+11.6%** (`642.0 -> 716.8 tok/s`), and cut cached
+TTFT from `11.5` to `8.7 ms`. Above ~400 tok/s, per-token JSON/IPC and Python GIL overhead stops being negligible.
 
 ## Tradeoffs and pitfalls
 

@@ -109,6 +109,7 @@ type Meta = {
   total: number;
   categories: { id: string; count: number }[];
   sourceCount: number;
+  sourceTypes: { kind: string; count: number }[];
   hardware: { name: string; count: number }[];
   models: { name: string; count: number }[];
   sources: Pick<
@@ -296,7 +297,7 @@ function App() {
         {id ? (
           <Reader key={route.entry + id} id={id} route={route} />
         ) : isSources ? (
-          <Sources key={route.entry} route={route} />
+          <Sources key={route.entry} route={route} meta={meta.data} />
         ) : (
           <Library key={route.entry} meta={meta.data} route={route} />
         )}
@@ -677,9 +678,58 @@ const sourceKindLabel: Record<string, string> = {
   post: "Social post",
   web_page: "Web page",
 };
-function Sources({ route }: { route: Route }) {
+const sourceTypeOptions = [
+  ["repository", "Repositories"],
+  ["paper", "Papers"],
+  ["web_page", "Websites"],
+  ["pull_request", "Pull requests"],
+  ["model", "Models"],
+  ["post", "Posts"],
+  ["issue", "Issues"],
+  ["dataset", "Datasets"],
+  ["discussion", "Discussions"],
+  ["space", "Spaces"],
+] as const;
+
+function SourceFilterButton({
+  selected,
+  children,
+  onClick,
+  count,
+}: {
+  selected: boolean;
+  children: React.ReactNode;
+  onClick: () => void;
+  count?: number;
+}) {
+  return (
+    <Button
+      type="button"
+      className="source-type-button"
+      aria-pressed={selected}
+      variant={selected ? "light" : "default"}
+      color="teal"
+      onClick={onClick}
+    >
+      {children}
+      {count !== undefined && (
+        <span className="source-type-count">{fmt(count)}</span>
+      )}
+    </Button>
+  );
+}
+
+function Sources({ route, meta }: { route: Route; meta: Meta | null }) {
   const search = route.query.get("q") || "";
-  const kind = route.query.get("kind") || "";
+  const sourceKind = route.query.get("source_kind") || "";
+  const kind = sourceKind ? "external" : route.query.get("kind") || "";
+  const externalCount = meta?.sourceTypes?.reduce(
+    (sum, source) => sum + source.count,
+    0,
+  );
+  const typeCounts = new Map(
+    meta?.sourceTypes?.map((source) => [source.kind, source.count]),
+  );
   const sort = route.query.get("sort") || "count";
   const page = pageNumber(route.query);
   const change = (values: Record<string, string | number>) =>
@@ -691,6 +741,7 @@ function Sources({ route }: { route: Route }) {
           new URLSearchParams({
             q,
             kind,
+            source_kind: sourceKind,
             sort,
             limit: String(size),
             offset: String((page - 1) * size),
@@ -713,18 +764,7 @@ function Sources({ route }: { route: Route }) {
         <Search
           value={search}
           onChange={(v) => change({ q: v })}
-          placeholder="Search sources or their techniques"
-        />
-        <Select
-          aria-label="Source type"
-          label="Source type"
-          value={kind || "all"}
-          onChange={(v) => change({ kind: v === "all" ? "" : v || "" })}
-          data={[
-            { value: "all", label: "All sources" },
-            { value: "project", label: "Projects" },
-            { value: "external", label: "External references" },
-          ]}
+          placeholder="Search sources or techniques"
         />
         <Select
           aria-label="Sort sources"
@@ -734,9 +774,71 @@ function Sources({ route }: { route: Route }) {
           data={[
             { value: "count", label: "Most techniques" },
             { value: "name", label: "Name A–Z" },
-            { value: "newest", label: "Latest observation" },
+            { value: "newest", label: "Latest observed" },
           ]}
         />
+      </div>
+      <div className="source-filters">
+        <div className="source-filter-label" id="source-type-label">
+          Source type
+        </div>
+        <div
+          className="source-scope"
+          role="group"
+          aria-labelledby="source-type-label"
+        >
+          {[
+            { value: "", name: "All sources", count: meta?.sourceCount },
+            {
+              value: "project",
+              name: "Projects",
+              count:
+                meta && externalCount !== undefined
+                  ? meta.sourceCount - externalCount
+                  : undefined,
+            },
+            { value: "external", name: "External", count: externalCount },
+          ].map((option) => (
+            <SourceFilterButton
+              key={option.value}
+              selected={kind === option.value}
+              onClick={() => change({ kind: option.value, source_kind: "" })}
+              count={option.count}
+            >
+              {option.name}
+            </SourceFilterButton>
+          ))}
+        </div>
+        {kind === "external" && (
+          <div
+            className="source-subtypes"
+            role="group"
+            aria-label="External reference type"
+          >
+            <SourceFilterButton
+              selected={!sourceKind}
+              onClick={() => change({ kind: "external", source_kind: "" })}
+            >
+              All external
+            </SourceFilterButton>
+            {sourceTypeOptions
+              .filter(
+                ([value]) =>
+                  !meta || typeCounts.has(value) || sourceKind === value,
+              )
+              .map(([value, name]) => (
+                <SourceFilterButton
+                  key={value}
+                  selected={sourceKind === value}
+                  onClick={() =>
+                    change({ kind: "external", source_kind: value })
+                  }
+                >
+                  {name}
+                </SourceFilterButton>
+              ))}
+          </div>
+        )}
       </div>
       <Group
         className="result-head"

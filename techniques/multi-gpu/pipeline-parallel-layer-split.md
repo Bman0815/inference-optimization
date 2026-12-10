@@ -23,6 +23,7 @@ hardware:
   - 3x AMD Instinct MI50 (gfx906, wave64, 32 GB VRAM), no peer-to-peer
   - host with 256 GB RAM and a RAM disk for the active pack
   - various AMD/Intel pairs (Strata)
+  - "3x-4x GTX TITAN X (Maxwell, sm_52) over dual-PLX PCIe 3.0 x16 (P2P OK)"
 hardware_features:
   - mapped write-combined host memory handoff
   - cuStreamWaitValue32 / cuStreamWriteValue32
@@ -63,25 +64,34 @@ projects:
     result: "2x RTX 3090 x16+x4: K=31 114-119 tok/s decode, K=27 130-136; 2x 2080 Ti on an AVX2 Xeon:
       decode 35.2 -> 51.0 tok/s with a plain split; alesha-pro 4x3090: second card +31-38% decode,
       cards 3-4 add only prefill, expert-helper cards -25-30%"
-  - project: maya
+  - project: "other:sm52-llama-cpp"
+    status: adopted
+    date: 2026-12-06
+    result: "4x GTX TITAN X (sm_52, dual-PLX PCIe 3.0 x16 P2P OK): on 40-layer hybrid GDN+MoE
+      Qwen4-35B-A3B, -sm layer (248.6 pp512 / 38.46 tg128 raw; 54.5 tok/s w/ MTP) decisively beat
+      -sm tensor (216.80 pp512 / 23.72 tg128) due to PCIe 3.0 AllReduce latency; conversely on
+      dense 27B-31B models (Gemma-4-31B, Qwen3.8-27B, Muse-Glimmer-30B) 3-GPU -sm tensor with
+      2-tier Hybrid Posted-Write/Event-DMA P2P AllReduce (28.5 us F32 / 21.7 us F16 at 63 KiB)
+      beat -sm layer 1.91x-2.13x"
+  - project: other:project-maya
     status: opt-in
     date: 2026-12-07
     result: "3x MI50, layers 0-15/15-30/30-45, AR path 31.779 ms per token (6 process starts, 0.39%
       spread, bit-exact 6/6, 30/30 logit gate); the same binary under a width-split expert layout
       measured 27.474 ms, so the layer split is 13.5% slower without a drafter"
-  - project: maya
+  - project: other:project-maya
     status: default
     date: 2026-12-10
     result: "Production path with the DFlash2 drafter, 200 answer tokens at temperature 0 - 19.72
       ms per token = 50.7 t/s, 12.06 ms faster than the same layout's AR path; 10,286 VRAM slots
       across the three stages plus 2,544 in the RAM tier, 0.07 RAM fetches per token"
-  - project: maya
+  - project: other:project-maya
     status: experimental
     date: 2026-12-10
     result: "RAM tier is not overlapped - the pool window is 0.038 ms against 0.514 ms of CPU work
       per layer, so the compute of every miss is exposed; a miss costs 0.155 ms at 2.046 MB (13.2
       GB/s effective) and 1.71 ms at 22.6 MB"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-10
     result: "Shrinking the tier from 96 to 70 GB costs 1.98 ms per token (6.1%) and drops the hit
@@ -99,10 +109,13 @@ lineage:
     - q4x agent swarm (cuda-kernels agent built PP2)
     - Niko1221 / @coldniko and Strata contributors
     - alesha-pro (4x3090 Strata measurements)
+    - Aviv Sinai (@avivsinai, 3x-4x GTX TITAN X sm_52 measurements)
+    - Bman0815 (@Bman0815, Project Maya 3x MI50 measurements)
   confidence: high
   source_urls:
     - https://github.com/Niko1221/Strata
     - https://github.com/alesha-pro/qwen38-flashnext-strata-4x3090
+    - https://github.com/mw00/project-maya
 ---
 
 ## What it does
@@ -282,6 +295,7 @@ maya (3x MI50, gfx906, no P2P, GLM-5.3-Flash IQ2_S, layers 15/15/15):
 
 - [Niko1221/Strata](<https://github.com/Niko1221/Strata>)
 - [alesha-pro/qwen38-flashnext-strata-4x3090](<https://github.com/alesha-pro/qwen38-flashnext-strata-4x3090>)
+- [mw00/project-maya](<https://github.com/mw00/project-maya>)
 
 ## Related techniques
 

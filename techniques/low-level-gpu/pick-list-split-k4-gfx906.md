@@ -34,34 +34,33 @@ related:
   - grid-underfill-more-ctas
   - gate-up-minimum-waves-gfx906
 projects:
-  - project: maya
+  - project: other:project-maya
     status: experimental
     date: 2026-12-09
     result: "k=2 down projection 39.90 / 39.97 / 38.98 -> 19.85 / 20.16 / 19.74 us (-50%, 6/6
       rounds), 27/27 parity bit-identical; k=4 50.47 / 50.01 / 49.82 -> 32.30 / 31.82 / 32.69 us
       (-36%, 6/6); synthetic kernel bench, end-to-end effect not measured"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-09
     result: "k=8 with the same split 63.38 / 63.36 / 63.40 us against 63.39 / 63.33 / 63.40 for the
       unsplit kernel - 0.0% in 3/3, because the split gate requires k*2 <= 8 and does not fire; the
       gain saturates at k=4, and the opposite direction (8 rows per warp, NR=8, at the full-width
       form) costs -31.6%"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-09
     result: "The 278 -> 548 GB/s claim from the same measurement is withdrawn - the benchmark
       divided the 8-expert pool's 10.81 MB by the time of an arm that read 2.70 MB, so both figures
       are 4.0x too high; on bytes actually read the arm goes 67.7 -> 136.2 GB/s (k=4 107.1 ->
       167.4, k=8 170.6), and the 2.0x ratio survives"
-drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: The split-K path (S=2) is this project's own kernel variant on gfx906; it reuses the
     same codebook dot body and the same rows-per-block schedule as the shipped down kernel. The
     bandwidth claim that motivated it came from this project's own benchmark, and this project
     corrected the benchmark's denominator afterwards.
   credit:
-    - the project team
+    - Bman0815 (@Bman0815, Project Maya MI50 measurements)
     - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
   source_urls:

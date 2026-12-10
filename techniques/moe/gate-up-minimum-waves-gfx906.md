@@ -36,34 +36,33 @@ related:
   - moe-last-wave-tail-splitting
   - pick-list-split-k4-gfx906
 projects:
-  - project: maya
+  - project: other:project-maya
     status: default
     date: 2026-12-09
     result: "Spill-free gate/up instantiation, AR pillar under tensor parallel - 27.920 -> 27.056 ms
       per token median (-0.865 ms, -3.10%), all five request positions -0.82 to -0.87 ms, 2/2
       rounds the same sign, text hash identical in 10/10 requests; 128 VGPR / 44 B spill / 13 spills
       -> 61 VGPR / 0 spill, which takes the kernel from one to two blocks per CU"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-07
     result: "Literal MINWAVES=4 template arm +1.78% at the tensor-parallel pillar (27.474 -> 27.999
       ms, 6/6 worse) and -1.46% on the layer split (31.790 -> 31.324 ms, 4/4 better); the arm
       carried 336 B of spill from the dead shared-expert branch, so the declared wave count did not
       reach the kernel it was meant to help"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-09
     result: "Three occupancy hypotheses measured on the same binary and closed - waves8 (256
       threads, 88 VGPR, 16 waves per CU) -31.6%, the LDS sign table -2.9%, twice the blocks (RB16)
       +7%, all 3/3 rounds the same sign, 15/15 parity bit-identical; no arm won, because wait_global
       is 58 of 80.5 us (72%) and comes from one vmcnt(0) per row group"
-  - project: maya
+  - project: other:project-maya
     status: experimental
     date: 2026-12-09
     result: "Dependency-depth fix (issue the five loads of the next row before the current row's
       vmcnt(0)) is designed and not measured on gate/up; the same mechanism on the down kernel
       measured -5.0%, the expectation here is -5 to -10% (-0.17 to -0.34 ms per token), not measured"
-drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: The occupancy lever and the MINWAVES template parameter are this project's own build on
     gfx906; the dead shared-expert branch that dominated the register count was already in the
@@ -71,7 +70,7 @@ lineage:
     register cap. The three-hypothesis sweep is this project's own experiment. The 548 GB/s target
     that motivated the sweep came from a benchmark denominator that this project later corrected.
   credit:
-    - the project team
+    - Bman0815 (@Bman0815, Project Maya MI50 measurements)
     - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
   source_urls:

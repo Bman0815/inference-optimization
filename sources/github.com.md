@@ -761,6 +761,12 @@ sources:
     title_status: verified
     metadata_url: https://github.com/StargazerX0/SpecPilot
     description: "SpecPilot: Autonomous Algorithm Discovery and Systems Optimization for Speculative Decoding"
+  - url: https://github.com/Sudhendra/open-kernel-challenge-2026
+    title: Sudhendra/open-kernel-challenge-2026
+    kind: repository
+    title_status: verified
+    metadata_url: https://github.com/Sudhendra/open-kernel-challenge-2026
+    description: "Open Kernel Challenge 2026: SGLang serving patch for Muse Spark Open on 8xH200 (3.073x stock), kernel files and harness"
   - url: https://github.com/Vahe1994/AQLM
     title: Vahe1994/AQLM
     kind: repository
@@ -900,6 +906,12 @@ sources:
     title_status: verified
     metadata_url: https://github.com/automl/SMAC3
     description: "SMAC3: A Versatile Bayesian Optimization Package for Hyperparameter Optimization"
+  - url: https://github.com/avivsinai/llama.cpp
+    title: avivsinai/llama.cpp
+    kind: repository
+    title_status: verified
+    metadata_url: https://github.com/avivsinai/llama.cpp
+    description: "llama.cpp fork with pre-Turing (Maxwell sm_52) CUDA kernels, sparse Flash Attention, inline-PTX dp4a, WPR MMVQ, and multi-GPU P2P AllReduce"
   - url: https://github.com/badlogic/pi-mono
     title: earendil-works/pi
     kind: repository
@@ -2715,6 +2727,12 @@ sources:
     kind: pull_request
     title_status: verified
     metadata_url: https://github.com/sgl-project/sglang/pull/50718
+    published: 2026-11-16
+  - url: https://github.com/sgl-project/sglang/pull/50740
+    title: "[Feat] spec/dflash: Per-request draft KV ring for all-sliding-window MHA drafts (trtllm_mha, fa4)"
+    kind: pull_request
+    title_status: verified
+    metadata_url: https://github.com/sgl-project/sglang/pull/50740
     published: 2026-11-16
   - url: https://github.com/sgl-project/sglang/pull/8144
     title: "[Feature] improve TBO: two chunk overlap"

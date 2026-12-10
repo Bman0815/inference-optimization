@@ -26,6 +26,7 @@ models:
   - Qwen3.8-27B (W4A16 AutoRound)
   - Qwen4-35B-A3B
   - DeepSeek-V4.1-Flash-1017
+  - Nanbeige4.3-3B
 bottleneck: memory bandwidth
 related:
   - dflash-block-diffusion-drafter
@@ -55,6 +56,13 @@ projects:
     date: 2026-10-22
     result: "DSpark draft experts in cb2: same acceptance as cb3, ~0.2 GB less per GPU freed for CUDA
       step graphs, 8x V100"
+  - project: nbx
+    status: default
+    date: 2026-12-09
+    result: "RTX 3090 at 230 W, Nanbeige4.3-3B Q4_K_M: DFlash2 W4 layers (Q4_0) + 49K Q4_0 draft head
+      cut spec step 10.58 -> 9.71 ms, 4-case greedy avg 240.1 -> 253.7 tok/s (code 324.0 -> 333.5,
+      512/512 exact); quantizing fc/kv5 too (NBX_DFLASH_W4=2) regressed code acceptance 3.38 -> 3.27
+      and was rejected"
 lineage:
   origin: "HyperQwen (syv-ai, maintainer mhenrichsen) quantized Qwen3.8-27B's MTP drafter and the
     DFlash2 drafter for one RTX 3090; DFlash2 itself is Inco's (Aug 2026), with native vLLM support
@@ -127,6 +135,13 @@ a signed byte; with bit 3 set, the low 3 bits alone are q - 8. The same commit a
 experts, split 8 ways across GPUs). Volta packs those experts in cb2, its 2-bit codebook, by default
 (`VOLTA_SPARK_CB2=0` keeps cb3).
 
+**Mixed-precision `Q4_0` DFlash2 layers with `Q8_0` bridge projections (nbx, Nanbeige4.3-3B).** nbx quantizes the 5
+DFlash2 drafter transformer blocks to symmetric signed `Q4_0` (`NBX_DFLASH_W4=1`) and feeds them to SM86 INT8 tensor
+cores via a 2-instruction signed nibble sign-extension (`u | ((u & 0x08080808u) * 0x1Eu)`, max relative error
+`<= 7.93e-7`), while keeping the target-to-drafter bridge projections (`fc` and `kv5`) in `Q8_0`. Quantizing
+`fc`/`kv5` to `Q4_0` as well (`NBX_DFLASH_W4=2`) dropped code acceptance from `3.38` to `3.27` tokens/step and was
+rejected.
+
 ## Why it fits the hardware and the model
 
 At batch 1 on an RTX 3090, both target and drafter are weight-bandwidth-bound, so draft cost scales with drafter
@@ -148,6 +163,7 @@ about 0.2 GB for captured step graphs, and the draft experts are where it could 
 | q4x | scalar INT4-g128 W4 drafter (0.42 GB) vs Q8 on INT8 mma (0.55 GB) | | W4 ~2.0 ms/step slower (rejected) | Qwen4-35B-A3B, 2x RTX 3090 |
 | q4x | W4-Sel4 on INT8xINT4 mma | 1.05 ms per draft (Q8) | 0.88 ms, -136 MiB GPU0, 2.64583 mean accepted/step unchanged | same; 917 tok/s agentic code edit |
 | Volta | DSpark draft experts cb3 -> cb2 | | same acceptance, ~0.2 GB less per GPU | DeepSeek-V4.1-Flash, 8x V100-SXM2-32GB; 64 sessions adaptive: code 24.0, prose 17.6 tok/s per session |
+| nbx | DFlash2 `Q8_0` -> `Q4_0` (`NBX_DFLASH_W4=1`, `fc`/`kv5` kept `Q8_0`) + 49K `Q4_0` head | 10.58 ms/step, 240.1 tok/s 4-case avg (324.0 code) | 9.71 ms/step, 253.7 tok/s 4-case avg (333.5 code), 512/512 exact | Nanbeige4.3-3B Q4_K_M, RTX 3090 at 230 W; `NBX_DFLASH_W4=2` (quantizing `fc`/`kv5`) regressed code accept 3.38 -> 3.27 (rejected) |
 
 HyperQwen's int4 DFlash2 drafter costs about 5% acceptance at default sampling against bf16.
 
@@ -164,6 +180,9 @@ HyperQwen's int4 DFlash2 drafter costs about 5% acceptance at default sampling a
   tok/s at 1 / 2 / 4 streams).
 - HyperQwen calibrated the GPTQ drafter on its real inputs, captured by hooking the drafter's linears inside the
   running vLLM server (about 290k rows per layer from 400 prompts), not on a standalone text pass.
+- **Keep target-to-drafter bridge projections at higher precision.** In nbx, quantizing the 5 DFlash2 transformer layers
+  to `Q4_0` was lossless for acceptance, but extending `Q4_0` to `fc` and `kv5` (the hidden-state conditioning bridge
+  from the target model) cut code acceptance from 3.38 to 3.27 tokens/step.
 
 <!-- BEGIN GENERATED REFERENCES -->
 

@@ -20,6 +20,7 @@ model_features:
   - thinking/non-thinking modes
 models:
   - DeepSeek-V4.1-Flash-1017
+  - Nanbeige4.3-3B
 bottleneck: latency/launch
 related:
   - reasoning-length-overthinking-metric
@@ -35,6 +36,13 @@ projects:
       providers; hosted FP8 S01 median 16.2K completion tokens vs dsx T16 11.3K, S02 17.3K vs 18.7K
       (same distribution); 2,048-token hard budget passed 2 of 3 render tasks, 512-token budget 0
       (kept experimental)
+  - project: nbx
+    status: opt-in
+    date: 2026-12-09
+    result: "2x RTX 3090, Nanbeige4.3-3B Q4_K_M 64K ctx T=1.0 live 2-turn coding agent benchmark:
+      2,500-token hard thinking cap (:low) did not cut total tokens (46,836 vs 47,548 for :high) or
+      wall time (373.8 s vs 333.3 s) because the RL-heavy model spawned extra short think->tool-call
+      retry rounds, though it did unblock the Turn-2 edit that :high timed out on"
 lineage:
   origin: DeepSeek defines the numeric effort levels and the prompt line (V4.1 tech report, API
     thinking-mode guide, the release's encoding/README.md and encoding.py); Unsloth's guide and
@@ -129,6 +137,18 @@ Thinking-budget pilots (dsx, 2026-10-24 gauntlet, DeepSeek-V4.1-Flash on 2x3090 
 
 The budgets stayed disabled/experimental: two fresh-seed successes do not isolate the cap or establish a success rate,
 and the 2,048 run also changed other variables (compact guidance removed).
+
+**Multi-turn hard-budget backfire (nbx, 2026-12-09, Nanbeige4.3-3B `Q4_K_M` on 2x RTX 3090, 64K ctx, `T=1.0`, two-turn
+live Braille-cube coding task with 180 s per-turn cap):**
+
+| Mode | Session Tokens | Total Wall Time | Turn 1 / Turn 2 Wall | Outcome |
+|---|---:|---:|---:|---|
+| `:high` (natural thinking) | 47,548 | 333.3 s | 139.9 s (`ok`) / 180.4 s (timeout) | Dense cube on Turn 1; Turn 2 remained in `<think>` until timeout |
+| `:low` (`think_budget = 2,500`) | 46,836 | 373.8 s | 180.4 s / 180.4 s | Unblocked Turn-2 octahedron + ring edit, but model compensated by spawning extra short think->tool-call verification loops |
+
+Forcing `</think>` at 2,500 tokens on an RL-trained long-reasoning model did not reduce total token spend (`46.8K` vs
+`47.5K`) or wall time in a multi-turn tool loop: each truncated thought emitted a partial tool call or check and
+immediately opened another 2,500-token thinking turn.
 
 ## Tradeoffs and pitfalls
 

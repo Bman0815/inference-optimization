@@ -326,12 +326,67 @@ a:focus-visible {
 }
 .source-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(160px, 190px) minmax(
-      190px,
-      220px
-    );
+  grid-template-columns: minmax(0, 1fr) 224px;
   gap: 12px;
   align-items: end;
+}
+.source-toolbar > * {
+  min-width: 0;
+}
+.source-filters {
+  margin-top: 16px;
+}
+.source-filter-label {
+  font-weight: 600;
+  font-size: 12px;
+  color: #43524e;
+  margin-bottom: 6px;
+}
+.source-scope,
+.source-subtypes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.source-subtypes {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.source-type-button.mantine-Button-root {
+  min-height: var(--control-height);
+  height: auto;
+  border: 1px solid #d1dad5;
+  background: var(--surface);
+  color: #43534e;
+  padding: 8px 12px;
+  font-weight: 550;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.source-type-button .mantine-Button-label {
+  gap: 8px;
+}
+.source-type-button[aria-pressed="true"] {
+  color: #075b46;
+  background: #e4f2eb;
+  border-color: #83b8a4;
+  font-weight: 650;
+}
+.source-type-button:hover {
+  border-color: #83b8a4;
+  background: #edf5f0;
+}
+.source-type-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #576b61;
+}
+.source-type-button[aria-pressed="true"] .source-type-count {
+  color: #175e49;
+}
+.source-subtypes .source-type-button {
+  padding-inline: 10px;
 }
 .source-row {
   align-items: flex-start;
@@ -506,12 +561,6 @@ footer {
   .reader-aside {
     max-width: 75ch;
   }
-  .source-toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .source-toolbar > div:first-child {
-    grid-column: 1/-1;
-  }
 }
 @media (max-width: 520px) {
   :root {
@@ -608,6 +657,26 @@ footer {
   }
   .summary {
     -webkit-line-clamp: 4;
+  }
+  .source-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .source-scope {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .source-scope .source-type-button {
+    padding-inline: 6px;
+    min-width: 0;
+  }
+  .source-scope .mantine-Button-label {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.3;
+  }
+  .source-subtypes {
+    gap: 6px;
   }
   .source-row {
     flex-direction: column;

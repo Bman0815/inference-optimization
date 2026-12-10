@@ -35,7 +35,7 @@ related:
   - judge-faithful-timing-replica
   - serving-throughput-accounting-rules
 projects:
-  - project: maya
+  - project: other:project-maya
     status: default
     date: 2026-12-09
     result: "8 processes x 10 requests (4 discarded, 6 measured) with one 84-token prompt at
@@ -43,7 +43,7 @@ projects:
       62 distinct answer texts. Time per token grouped by answer text - median spread 1.02% inside
       one text trajectory (max 1.78%), 17.28% across trajectories (19.123-22.681 ms per token).
       Per-process medians 20.093-22.015 ms per token, spread over processes 8.92%"
-  - project: maya
+  - project: other:project-maya
     status: rejected
     date: 2026-12-09
     result: "Treating the spread as measurement noise - an A/A sweep across 8 processes was read as
@@ -51,14 +51,13 @@ projects:
       texts against the hardware counters did not identify a hardware cause either - over the 8
       processes host time -0.122, RAM fetches -0.334, promotions -0.216, sclk +0.232 (925-1485 MHz),
       memory clock constant, so the text itself remained the only predictor"
-  - project: maya
+  - project: other:project-maya
     status: adopted
     date: 2026-12-10
     result: "The gate itself is adopted - a comparison is only reported when both arms produced the
       same answer text, otherwise the pair is labelled not comparable (trajectory). The host lane
       was switched off for the measurement arm so that a text trajectory cannot change underneath
       the measurement"
-drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: The trajectory effect was found in this project's own measurement chain - an A/A sweep on
     the arithmetic pillar path was meant to establish the noise floor and instead showed that the
@@ -67,7 +66,7 @@ lineage:
     batch-invariant and process-invariant kernels are a separate research field is noted in the
     related entries; the text-hash gate itself is this project's own.
   credit:
-    - the project team
+    - Bman0815 (@Bman0815, Project Maya MI50 measurements)
     - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
   source_urls:
