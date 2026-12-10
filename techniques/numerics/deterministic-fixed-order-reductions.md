@@ -17,6 +17,7 @@ hardware:
   - H100 (sm_90a)
   - V100-SXM2-32GB (sm_70)
   - MI325X (gfx942)
+  - AMD Instinct MI50 (gfx906, wave64, 32 GB VRAM)
   - i7-12700K
 hardware_features:
   - float atomicAdd
@@ -26,11 +27,13 @@ model_features:
   - near-tie top-k MoE routing
   - shared expert
   - replicated residual state across GPUs
+  - greedy serving path at temperature 0 with top_p 1
 models:
   - DeepSeek-V4.1-Flash-1017
   - Qwen3.5 0.8B-9B
   - Qwen3.8-27B
   - Qwen3.8-Flash-Next
+  - unknown
 bottleneck: quality
 related:
   - batch-invariant-gemm-numerics
@@ -40,6 +43,7 @@ related:
   - exact-spec-batch-invariant-verify
   - online-learned-expert-tiering
   - explicit-fma-chains-rounding-match
+  - teacher-forced-ab-decode-timing
 projects:
   - project: pocket-engine
     status: default
@@ -66,17 +70,32 @@ projects:
     date: 2026-11-16
     result: balanced-tree slot combine killed on a cancellation fixture (sequential 0 vs balanced
       5.96e-8); slot-ordered variant killed on one differing element; both before timing
+  - project: maya
+    status: rejected
+    date: unknown
+    result: "Serving path, model variant unknown, one 84-token prompt at temperature 0, 200 tokens,
+      80 requests: 62 distinct answer texts (41 of the 48 measured); spread 1.02% median within one
+      trajectory vs 17.28% across trajectories (19.12-22.68 ms/token). No reduction change; the
+      result is a text_md5 gate that rejects unmatched A/B pairs"
+drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: original to these projects; each found it from its own reproducibility failures (no outside
     source cited in commits, docs or transcripts). Fixed-order split-K reduction is a standard
-    technique in GEMM libraries (for example cuBLAS's deterministic modes).
+    technique in GEMM libraries (for example cuBLAS's deterministic modes). The trajectory-gate
+    measurement is original to the project's Maya serving path and followed a process-to-process
+    A/A sweep that could not be reproduced.
   credit:
     - the project team
     - Claude (pocket-engine; Volta Main and dsx sessions)
     - qfnx agent swarm
+    - project contributors (Maya serving path)
+    - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
   source_urls: []
 ---
+
+> Drafted by an AI agent (DeepSeek V4.1 Flash, build 1017) from measured results; every number
+> is traceable to the source data, and a human reviewed the text before submission.
 
 ## What it does
 
@@ -87,6 +106,15 @@ or 0.002 of each other, so a last-bit difference swaps which expert runs, and fr
 the generated text differ. The fix is to make every reduction deterministic: each split or source writes its own
 partial result, and one pass adds the partials in a fixed index order. Where a choice depends on comparing equal
 scores (cache eviction, argmax), break the tie by a stable key.
+
+The guarantee has two levels. Bit-identical arithmetic keeps a fixed token sequence at the same numbers, which is
+what the sections above deliver. It does not make a serving path reproduce its own token sequence: greedy decoding
+is a chain of argmax choices, and any position where two candidates are within the accumulated error can send the
+answer down a different branch. Measured on one production serving path (below): 80 requests with the same 84-token
+prompt at temperature 0 and top_p 1 produced 62 different 200-token answers. From the first differing token the
+requests no longer do the same work, so a timing A/B between two builds is then comparing two different token
+sequences rather than two builds. The technique therefore has a second half: a gate that keeps only request pairs
+whose answer hashes match, and reports the pair as not comparable when none do.
 
 ## How it works
 
@@ -125,6 +153,27 @@ score alone. Two experts with the same calibration count (4,375) could be evicte
 deferral that turned into a different forward pass. `cache_order.rs` sorts by `(score, layer, expert)` when
 `DSX_ADAPT_STABLE=1`, with a unit test that permutes equal-score inputs and checks the victim never changes.
 
+**Trajectory gate and noise audit (maya).** The serving path logs the MD5 of the full answer text, `ms_tok` and the
+per-request counters. An A/B pairs the two arms request by request and keeps a pair only when both produced the same
+answer hash; the reported delta is the median over matched pairs, and a run with no matched pair has no result rather
+than a wide error bar. The audit that justifies the gate has three steps. First, group `ms_tok` by answer hash and
+compare the spread inside a group with the spread across group medians; if the two differ by an order of magnitude,
+the variance is content, not the clock. Second, check every field that could produce a bimodal time distribution:
+memory clock, shader clock, disk time, CPU time, RAM fetch, VRAM hit rate. Third, only when those are flat, treat
+the remaining spread as a property of the work and gate on the hash.
+
+On the measured path the grouping was decisive. Of 80 requests, 62 had distinct answer hashes. The 8 groups that
+contained more than one request repeated to a median spread of 1.02% (maximum 1.78%) around their group median.
+The 62 group medians ranged from 19.12 to 22.68 ms/token, a 17.28% span, in two modes: about 19.5-19.9 and
+21.7-22.9 ms/token, with a stable middle group at 20.69-20.88. No logged counter separated the modes: memory clock
+was 1000 MHz in all 80 requests, shader clock ranged 925-1485 MHz with r = +0.23 against ms/token (slow runs at both
+ends of the range), disk time was 0.0 ms because the weights came from a RAM disk, CPU time gave r = -0.12, RAM fetch
+r = -0.33, promotions r = -0.22, and the VRAM hit rate stayed between 97% and 99%.
+
+A process-level view of the same data hides this. The eight process medians span 8.92% (20.09-22.02 ms/token), which
+reads like a measurement noise band; the requests within one answer hash repeat to about 1%. The band was two work
+modes, not two measurement conditions.
+
 ## Why it fits the hardware and the model
 
 Atomics are attractive because they need no workspace and no second pass, and on most GPUs they are fast enough for
@@ -143,6 +192,13 @@ picks.
 | qfnx | host vs device MoE exchange; graphs vs eager | bit-identical | Qwen3.8-Flash-Next 177B, two-GPU + CPU hybrid engine |
 | dsx | adaptive-cache run-to-run drift | repeat run differed by mean KL 0.000100, worst-position KL 0.00707, 15,384,316 changed F32 values; adaptive KL took discrete values 0.1509 / 0.1516 / 0.1578 by cache trajectory | 2x RTX 3090 + CPU, adaptation 8 |
 | dsx-amd | float atomics in k-split GEMVs and scatter-adds (not fixed) | KL 0.049 and 0.047 on two runs of the same build (earlier placement 0.051) | MI325X |
+| maya | greedy serving path is not deterministic even with fixed-order intent | 62 distinct answers from 80 requests; 1.02% median spread within one answer hash, 17.28% across 62 hashes (19.12-22.68 ms/token), bimodal | AMD Instinct MI50 (gfx906, 32 GB VRAM), model variant unknown, one 84-token prompt, 200 tokens, temperature 0, top_p 1 |
+
+The Maya row is a negative result for arithmetic determinism and a positive one for the gate. Eight processes each
+ran ten requests; the 48 measured and 32 discarded warm-ups are all in the 62-hash count. Among the 48 measured
+requests 41 hashes were unique, so the within-trajectory estimate rests on 8 repeat groups rather than on a dense
+paired sample. The size of the effect is what matters: a 17.28% span between trajectories is larger than most
+patches this corpus records, and a process-level A/A would have attributed it to noise.
 
 ## Tradeoffs and pitfalls
 
@@ -168,6 +224,30 @@ picks.
 - Ties elsewhere matter too: switchyard's sampler reduces to the lowest vocabulary id on equal logits to match
   PyTorch, because Candle's CUDA argmax could keep a higher id from a lower lane. See
   [deterministic-multiblock-argmax-lowest-index](../sampling/deterministic-multiblock-argmax-lowest-index.md).
+- **A reduction fix is not a trajectory fix.** The Maya path had no deterministic contract to begin with, and the
+  measurement shows the cost of assuming one: 62 different answers from 80 identical greedy requests. A fixed-order
+  reduction fixes the arithmetic of a given token sequence; the sampling chain can still fork one position later.
+  Gate on the answer hash, and if it never matches, say the A/B is not comparable.
+- **Do not calibrate a decode A/B from process-to-process medians.** The eight Maya process medians spanned 8.92%
+  while repeats of one trajectory stayed near 1%; the spread was a mix of two work modes, and any keep rule built on
+  it would pass or kill patches by which mode the process happened to land in.
+- **The gate needs repeats to be useful.** 41 of 48 measured requests had a unique answer, so only 8 groups carried
+  the within-trajectory estimate. Sampling several requests per arm and taking the matched subset is cheaper than
+  widening a noise band.
+- **A one-sided gate is not a verdict.** Identical text in both arms proves the arms did the same work; it does not
+  prove the faster one is correct. Keep the accuracy check separate (see
+  [teacher-forced-reference-accuracy](../methodology/teacher-forced-reference-accuracy.md)).
+
+## When not to use
+
+- When the change is meant to alter numerics (quantization, a different reduction order, a new kernel): the text
+  cannot match by construction. Use fixed tokens and teacher-forced scoring instead of a hash gate.
+- When decoding is sampled at temperature > 0 or with a non-fixed seed: answers never repeat, so the gate has nothing
+  to match. Fix the seed and the sampler, or compare distributions rather than texts.
+- When the answer cannot be captured whole (streaming cut short, early end-of-turn, client-side truncation): the hash
+  covers a prefix whose length differs between arms, and equal hashes stop meaning equal work.
+- When the question is prefill or batch throughput at a fixed shape. Those runs do the same arithmetic by
+  construction; the trajectory problem belongs to autoregressive decode.
 
 <!-- BEGIN GENERATED REFERENCES -->
 
@@ -180,5 +260,6 @@ picks.
 - [Exact-speculation mode: verify rows bit-identical to T=1 decode](<../speculative/exact-spec-batch-invariant-verify.md>)
 - [Online-learned expert tiering with persisted placement](<../moe/online-learned-expert-tiering.md>)
 - [FMA contraction differences and explicit fma chains](<./explicit-fma-chains-rounding-match.md>)
+- [Teacher-forced, fixed-placement A/B for numerics-changing changes](<../methodology/teacher-forced-ab-decode-timing.md>)
 
 <!-- END GENERATED REFERENCES -->

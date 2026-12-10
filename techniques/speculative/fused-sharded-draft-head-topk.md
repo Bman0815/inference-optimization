@@ -10,25 +10,31 @@ summary: Reduce draft logits to (value, id) pairs inside the draft-head GEMV or 
   (per-CTA argmax for greedy, warp-bitonic top-16 for a candidate selector, LL-word cross-GPU argmax
   for a split head) so full draft logits are never written, rescanned or gathered; q4x shipped the
   fused 40K-row top-16 head, Volta split its draft head across 8 GPUs for 20.41 -> 18.89 ms per
-  pass.
+  pass, and a 3-rank top-k split on MI50 saved 0.86 ms of a 7.13 ms draft round but lost 14.1%
+  acceptance, because each rank's GEMV rounds differently.
 hardware:
   - RTX 3090 (sm_86)
   - 2x RTX 3090 (no P2P)
   - 8x V100-SXM2-32GB (DGX-1 hybrid cube-mesh NVLink2)
   - 8x H200 (SGLang reference)
+  - 3x AMD Instinct MI50 (gfx906, wave64, 32 GB VRAM)
 hardware_features:
   - warp shuffles and in-register bitonic sort
   - INT8 mma.sync in the head GEMV
   - NVLink LL (low-latency flag+data) words
+  - cross-device stream wait on a pinned-row copy path
 model_features:
   - draft head over a truncated 40K vocabulary (DFlash2 on Qwen4-35B-A3B)
   - DSpark rank-256 Markov draft head over 129
   - 280 ids
   - large vocabulary
+  - draft head as one Q6_K matvec over a 154,880-row vocabulary
+  - 5-layer drafter body of about 60 small GEMVs
 models:
   - Qwen4-35B-A3B
   - DeepSeek-V4.1-Flash-1017
   - Muse Spark Open 816B-A42B NVFP4 (planned)
+  - GLM5-family (variant not recorded)
 bottleneck: latency/launch
 related:
   - vocab-sharded-sampling-across-gpus
@@ -39,6 +45,7 @@ related:
   - in-graph-verify-truncation-moe-masking
   - dspark-builtin-block-draft-layers
   - nsys-graph-node-hotspot-ranking
+  - deterministic-fixed-order-reductions
 projects:
   - project: q4x
     status: default
@@ -57,18 +64,29 @@ projects:
     date: 2026-11-17
     result: upstream +0.4-4.6% on ShareGPT, but only for sampled top-k verification; the greedy judge
       never runs it
+  - project: maya
+    status: rejected
+    date: unknown
+    result: "3x MI50, GLM5-family, 5-layer drafter, 154,880-row Q6_K head split 3 ways: draft 7.127 ->
+      6.264 ms per round (-12.1%), acceptance 1.410 -> 1.211 tokens per round (-14.1%), 50.11 ->
+      52.16 ms/token (+4.1%); requests 2 and 3 HTTP 400 \"170 kernel launch(es) failed\", 2 of 2
+      windows"
+drafted_by: DeepSeek V4.1 Flash (1017)
 lineage:
   origin: "q4x's fused top-16 head followed sfumato-ai/seppia (PR #22: fused gemv_topk with
     warp-bitonic top-16 and an adaptive DFlash2 shortlist), a bare-metal sm_86 Qwen4 engine pointed
     out by @FraZuppichini. Volta's vocabulary-split draft head with LL-word argmax is original to
     the Volta project (DESIGN.md and the tested revision). The sharded sparse verify is SGLang PR
-    #50244 continuing #46080."
+    #50244 continuing #46080. The three-rank top-k variant is original to the project's Maya engine;
+    it was built to test a byte-proportional head budget and rejected on measurement."
   credit:
     - sfumato-ai (seppia)
     - "@FraZuppichini"
     - project contributors (Volta Main session)
     - "SGLang contributors (PRs #50244, #46080, #50084, #50032, #50718)"
     - "Pareton (proxy judge notes, PRs #219-#224)"
+    - project contributors (Maya engine)
+    - DeepSeek V4.1 Flash (1017), entry drafting from measured data
   confidence: high
   source_urls:
     - https://github.com/sfumato-ai/seppia
@@ -79,6 +97,9 @@ lineage:
     - https://github.com/sgl-project/sglang/pull/50718
     - https://x.com/FraZuppichini/status/2128867971699261661
 ---
+
+> Drafted by an AI agent (DeepSeek V4.1 Flash, build 1017) from measured results; every number
+> is traceable to the source data, and a human reviewed the text before submission.
 
 ## What it does
 
@@ -129,6 +150,21 @@ sharded lm_head, each shard computes its top-k and the ranks all-gather about 1 
 instead of 101 KB of logits, followed by a Triton merge with softcap, chain accept and resample
 (`SGLANG_OPT_DFLASH_SPARSE_VERIFY`).
 
+**Three-rank split with a top-k selector (maya, MI50).** A 45-layer GLM5-family model under 3-way tensor
+parallelism (20/22/22 attention heads) drafts with a 5-layer body and uses the target model's output weight as the
+head: 520.4 MB of Q6_K over a 154,880-row vocabulary. The body (655.7 MB) stays on rank 0; the head is split by
+vocabulary. Rank 0 owns rows [0, 51456), rank 1 [51456, 103168), rank 2 [103168, 154880), which is 21, 21 and 22 of
+the 64 vocabulary slices. Each rank keeps its own top-16 per position and makes its ids absolute by adding the
+shard's row offset, so the existing 64-slice merge kernel runs unchanged and the body still sees one candidate list.
+
+The slicing was checked on the host before timing: the three blocks cover [0, 154880) with no gap or overlap,
+including two unaligned boundaries (256 and 2,420 rows), and the merged top-16 matched the whole-head result in value
+and index, ties included, over 200 runs with zero differences. The split arithmetic is therefore exact. What changes
+is inside each rank's GEMV: the same matvec runs with a different row count and output width, so it divides the K
+dimension differently and rounds differently. The drafts are not bit-identical to the whole-head drafts, and
+acceptance falls. The engine's EXL3 path already guards this case by splitting only when the matvec uses a single K
+split on all three shapes; this implementation did not carry the guard.
+
 ## Why it fits the hardware and the model
 
 The draft head is a skinny GEMV whose output is small compared with the weights it reads, so the reduction can live
@@ -149,6 +185,17 @@ distribution (Gumbel-max sampling can recover a per-shard argmax form; see [voca
 | Volta | 8x V100, DeepSeek-V4.1-Flash, head-parallel, 1 session, 4 drafts, code | 20.41 -> 18.89 ms per pass (264.7 tok/s); drafts match whole-vocab chain on 40 of 40 steps |
 | Volta | 4 sessions with drafts | 33.7 -> 31.7 ms per pass |
 | SGLang [#50244](<https://github.com/sgl-project/sglang/pull/50244>) (external) | sampled top-k only | +0.4-4.6% ShareGPT; does not run under greedy |
+| maya | 3x MI50, GLM5-family, 5-layer drafter, Q6_K head split 3 ways, spec 8 / p 0.75, 200 tokens, T=0 | draft 7.127 -> 6.264 ms per round (-12.1%); acceptance 1.410 -> 1.211 tokens per round (-14.1%); 50.11 -> 52.16 ms/token (+4.1%); requests 2 and 3 HTTP 400 "170 kernel launch(es) failed", 2 of 2 windows |
+
+The Maya window ran one binary with the split off and on, changing only the flag that selects the split head. The
+split path's first request completed 90 draft rounds; its second and third requests failed at the request transition,
+and the whole-head arm on the same binary served all three cleanly. A second window with different binaries repeated
+the direction (draft 7.14 -> 6.32 ms) with the window 0.9 ms larger and the same 91.9 ms round total.
+
+The premise under test was a 6.9 ms head inside a 12.5 ms draft round, which would have made the head the dominant
+cost. The head is 0.86 ms, 12.1% of a 7.13 ms round, and the body is 6.26 ms of it, spent in about 60 small
+latency-bound GEMVs. The head is 44.2% of the drafter-plus-head bytes (520.4 of 1,176.1 MB) and 12.1% of the time;
+splitting it leaves the other two ranks idle during the body and shortens only the part that was already small.
 
 Other small upstream DFlash levers the Muse team noted with it, each a few percent and unmeasured on Muse/H200:
 [#50084](<https://github.com/sgl-project/sglang/pull/50084>) writes the DFlash draft-context K/V for all draft layers in one Triton launch (`batched_store_cache.py`);
@@ -167,6 +214,22 @@ gated to 128 experts.
 - **Contest rules.** In the Pareton (Bittensor SN10) proxy judge the Muse team studied (Pareton-ai PRs #219-#224),
   the judge samples greedily and a round-1 winner was disqualified for setting `cuda_graph_bs_decode` in code; check what tuning a judge allows before shipping
   scheduler-level levers.
+- **The split must preserve the reduction, not only the row range.** The Maya slice boundaries were exact (200 host
+  runs, zero differences, two unaligned boundaries included), yet acceptance fell 14.1%, because each rank's matvec
+  over a different row count and output width sums K in a different order and rounds differently. Gate the split on
+  the same condition the engine's EXL3 path uses (a single K split on every shape), or compare drafts bit-for-bit
+  with the whole head before timing anything.
+- **Bytes do not price the head.** 44.2% of the drafter-plus-head bytes bought 12.1% of the draft round. The head is
+  one large Q6_K matvec; the body is about 60 small latency-bound GEMVs. Build the budget from kernel time, not from
+  a byte inventory.
+- **A cross-device copy path can poison the next request.** With the split on, the first request completed 90 rounds
+  and the second returned HTTP 400 "170 kernel launch(es) failed", in 2 of 2 windows; the whole-head arm on the same
+  binary served all three requests. The cause was not localized; the suspicion is a sticky device error from a
+  pinned-row copy followed by a cross-device stream wait, surfacing at the next prefill. Reproduce any split-head
+  patch over at least three consecutive requests and keep the copy-back on the destination device's queue.
+- **Report ms/token and acceptance next to draft ms.** 0.86 ms per round is 12.1% of the draft, but 14.1% fewer
+  accepted tokens turned it into 50.11 -> 52.16 ms/token, a 4.1% loss. A draft-round win that lowers acceptance is
+  not a token-level win.
 
 <!-- BEGIN GENERATED REFERENCES -->
 
@@ -190,5 +253,6 @@ gated to 128 experts.
 - [Adaptive verify truncation inside a fixed-width CUDA graph via MoE routing masking](<./in-graph-verify-truncation-moe-masking.md>)
 - [DeepSeek DSpark built-in draft layers for speculative decoding](<./dspark-builtin-block-draft-layers.md>)
 - [nsys --cuda-graph-trace=node hotspot ranking under real workloads](<../methodology/nsys-graph-node-hotspot-ranking.md>)
+- [Deterministic fixed-order reductions instead of float atomics](<../numerics/deterministic-fixed-order-reductions.md>)
 
 <!-- END GENERATED REFERENCES -->
