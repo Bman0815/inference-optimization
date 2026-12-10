@@ -10,30 +10,42 @@ summary: Give each GPU a contiguous block of layers and pass only the hidden sta
   draft-model tap states, or a pipelined next verify window) across the link once per GPU boundary;
   on the project's no-P2P 2x RTX 3090 box it wins pure M=1 decode (q4x 110.3 vs 102.4 tok/s, later
   136.7 vs 127.7), while splitting each layer's experts across both GPUs wins speculative verify and
-  prefill because many unique experts are active, so measure all topologies instead of guessing.
+  prefill because many unique experts are active, so measure all topologies instead of guessing. On
+  3x MI50 with no P2P the same split measured 31.779 ms per token on the AR path - 13.5% slower than
+  a width-split expert layout at 27.474 - yet with the DFlash2 drafter it reached 19.72 ms per token
+  (50.7 t/s) because its verify window can be pipelined against the CPU-lane answer, which the
+  expert-split window cannot.
 hardware:
   - "2x RTX 3090 (sm_86): GPU0 PCIe 4.0 x16, GPU1 PCIe 3.0 x4 via chipset, no P2P/NVLink"
   - 3x Tesla V100-16GB
   - RTX 5080 + RTX 3090
   - 2x-4x RTX 3090
+  - 3x AMD Instinct MI50 (gfx906, wave64, 32 GB VRAM), no peer-to-peer
+  - host with 256 GB RAM and a RAM disk for the active pack
   - various AMD/Intel pairs (Strata)
 hardware_features:
   - mapped write-combined host memory handoff
   - cuStreamWaitValue32 / cuStreamWriteValue32
   - aggregate HBM bandwidth of two GPUs
+  - gfx906 host-staged handoff with no peer-to-peer, one crossing per stage boundary
+  - 60 compute units and 4 MiB L2 per MI50
 model_features:
   - MoE top-8 of 256 routed experts
   - DFlash2 draft taps from target layers 19/23/27/31/35
   - Gated DeltaNet recurrent state per layer
+  - MoE top-8 of 288 routed experts, 45 layers, expert width 2048 (GLM-5.3-Flash)
+  - DFlash2 drafter on member 0 with taps read from the target model's KV ring
 models:
   - Qwen4-35B-A3B
   - Qwen3.8-Flash-Next
+  - GLM-5.3-Flash (IQ2_S tier)
 bottleneck: PCIe
 related:
   - moe-expert-split-across-gpus
   - lock-free-cross-gpu-handoff-mapped-host-wait-value
   - unique-expert-dedup-token-grouping
   - tensor-parallel-tp2-over-pcie
+  - tensor-parallel-expert-split-without-p2p
   - dual-gpu-per-token-bubble-scheduling
   - multi-gpu-topology-porting-map
   - dflash-block-diffusion-drafter
@@ -51,12 +63,37 @@ projects:
     result: "2x RTX 3090 x16+x4: K=31 114-119 tok/s decode, K=27 130-136; 2x 2080 Ti on an AVX2 Xeon:
       decode 35.2 -> 51.0 tok/s with a plain split; alesha-pro 4x3090: second card +31-38% decode,
       cards 3-4 add only prefill, expert-helper cards -25-30%"
+  - project: maya
+    status: opt-in
+    date: 2026-12-07
+    result: "3x MI50, layers 0-15/15-30/30-45, AR path 31.779 ms per token (6 process starts, 0.39%
+      spread, bit-exact 6/6, 30/30 logit gate); the same binary under a width-split expert layout
+      measured 27.474 ms, so the layer split is 13.5% slower without a drafter"
+  - project: maya
+    status: default
+    date: 2026-12-10
+    result: "Production path with the DFlash2 drafter, 200 answer tokens at temperature 0 - 19.72
+      ms per token = 50.7 t/s, 12.06 ms faster than the same layout's AR path; 10,286 VRAM slots
+      and 2,544 RAM-tier slots per card, 0.07 RAM fetches per token"
+  - project: maya
+    status: experimental
+    date: 2026-12-10
+    result: "RAM tier is not overlapped - the pool window is 0.038 ms against 0.514 ms of CPU work
+      per layer, so the compute of every miss is exposed; a miss costs 0.155 ms at 2.046 MB (13.2
+      GB/s effective) and 1.71 ms at 22.6 MB"
+  - project: maya
+    status: rejected
+    date: 2026-12-10
+    result: "Shrinking the tier from 96 to 70 GB costs 1.98 ms per token (6.1%) and drops the hit
+      rate from 98.07% to 92.3%; at 60 GB the fetch count is 2.40 per token (2.06 ms), so the
+      capacity saving is paid on every token"
 lineage:
   origin: Pipeline (layer) parallelism is a long-standing general technique (GPipe/Megatron-style
     layer partitioning). The q4x PP2 mode and the M=1 vs verify topology analysis are original to
     the project's q4x sessions; Strata (Niko1221) had shipped a layer-split multi-GPU mode with
     pipelined speculative verify windows before q4x, and q4x studied Strata's 3x V100 layer split
-    when comparing prefill.
+    when comparing prefill. The 3x MI50 three-stage layout, its RAM-tier numbers and the comparison
+    against a width-split expert layout on the same engine are this project's own measurements.
   credit:
     - the project team (asked whether a single x16 GPU would be faster, q4x step 273)
     - q4x agent swarm (cuda-kernels agent built PP2)
@@ -114,6 +151,37 @@ checked by building all three topologies and running them live.
   layer) and rebuilds from the real tokens. Cost: a second verify window per card and 160 MiB less expert cache per
   card. Default on for AMD RDNA4 and two Intel Arc B-series cards; opt-in on NVIDIA.
 
+### Three-stage layer split on 3x MI50 (15/15/15, no P2P)
+
+The same mechanism at three stages, on cards without peer-to-peer. The cut is `SPLIT='15,30'`, so
+each card owns a contiguous block of 15 of the 45 layers and the residual stream crosses the host
+twice per token. Each card trims its dense weights to its own layers, and the freed VRAM becomes the
+expert pool: **10,286 slots in VRAM plus 2,544 in the RAM tier**, with 0.07 RAM fetches per token on
+the production path.
+
+The AR path of this layout is **31.779 ms per token** (6 process starts, 0.39% spread, bit-exact
+6/6). The same binary under a width-split expert layout (all 45 layers per card, expert width split
+3/3/2) measured 27.474 ms - so on pure decode the layer split is **13.5% slower**, exactly because it
+serialises the three stages at batch 1 while the width split keeps all cards busy on every layer.
+
+With the DFlash2 drafter the ranking reverses. The production path - one short prompt, 200 answer
+tokens at temperature 0 - measured **19.72 ms per token = 50.7 t/s**, i.e. **12.06 ms faster** than
+its own AR path and 14.2 ms faster than the same drafter in a width-split window (33.95 ms). The
+reason is the window, not the GEMM: in the layer split the verify window is pipelined, overlaps the
+CPU-lane answer of the other group and cancels queued rows after a failed draft (`c(3) = 1.78`
+rows), while the width-split window is one batched pass over all 45 layers per card and costs
+`c(3) = 3.40` rows. A layer split is therefore the better host for a drafter even though it is the
+worse layout for plain decode.
+
+The RAM tier is the price of the third card's capacity, and it is not overlapped: the pool window is
+**0.038 ms against 0.514 ms of CPU work per layer**, so a miss's compute is fully exposed. The tier
+also does not behave like a copy. A miss costs **0.155 ms at 2.046 MB** (13.2 GB/s effective) and
+1.71 ms at 22.6 MB, and the price is a host round trip, not the bytes - the same 2.24 MB copy kernel
+measures 0.391 ms in isolation. Shrinking the tier from 96 to 70 GB costs 1.98 ms per token (6.1%)
+and drops the hit rate from 98.07% to 92.3%; at a 60 GB tier the fetch count is 2.40 per token
+(2.06 ms). A 30 GB pool (8,935 slots) needs 11.12 fetches per token and 10.85 ms of fetch plus
+collective wait, 29% to 55% of the GPU stream; the hit rate at that size was not measured.
+
 **Prefill crossings.** In prefill, a contiguous split crosses PCIe once per GPU boundary per chunk. Strata's 3x V100
 setup (12/14/14 layers) crosses twice per forward for a 4,096-token chunk, where q4x's expert split paid a round trip
 per layer per chunk. q4x answered by making prefill chunks larger (cutting round trips from 640 to 80) rather than
@@ -159,6 +227,17 @@ Strata (third-party, from its MULTI_GPU.md):
 | 3x V100-16GB, Qwen4-35B Q4_K_M, 12/14/14 | prefill 2,550-2,626 tok/s at 4K, 6,327 tok/s at 94K |
 | alesha-pro, 4x RTX 3090 | second card +31-38% decode; cards 3-4 add only prefill; using extra cards as expert helpers instead was 25-30% slower (engine 0.1.40) |
 
+maya (3x MI50, gfx906, no P2P, GLM-5.3-Flash IQ2_S, layers 15/15/15):
+
+| variant | conditions | result |
+|---|---|---|
+| AR path | one fixed prompt, 200 tokens, T=0, 6 process starts | 31.779 ms/token, 0.71% spread, bit-exact 6/6 |
+| AR path, width-split expert layout | same binary, same prompt | 27.474 ms/token - the layer split is 13.5% slower |
+| production with DFlash2 | 200-token prose answer, T=0 | 19.72 ms/token = 50.7 t/s; drafter -12.06 ms against AR |
+| tier 96 -> 70 GB | fixed RAM tier, production path | 24.67 -> 26.65 ms, hit 98.07 -> 92.3%, cost 1.98 ms |
+| tier 60 GB | fixed RAM tier | 2.40 fetches/token = 2.06 ms of fetch time |
+| tier 30 GB pool | 8,935 slots | 11.12 fetches/token, 10.85 ms fetch + collective wait (29-55% of the GPU stream); hit rate not measured |
+
 ## Tradeoffs and pitfalls
 
 - **GPUs idle alternately at M=1.** PP2's win comes from fewer crossings, not from parallel work. Its prefill is slower
@@ -173,6 +252,19 @@ Strata (third-party, from its MULTI_GPU.md):
   `FEWER CARDS` line when its cost model predicts that dropping a card is faster.
 - **Pipelined verify windows are speculation on speculation.** They need state snapshots for rollback and are switched
   off beside batching, helper caches and repetition penalties.
+- **The layout ranking depends on the phase.** On 3x MI50 the layer split is 13.5% slower than a width-split expert
+  layout on pure decode (31.779 vs 27.474 ms/token) and 42% faster with the drafter (19.72 vs 33.95 ms/token). A
+  topology decision made on the AR path alone would have picked the wrong layout for production.
+- **The split's advantage is the cheap window, and the window needs a partner.** The layer-split window overlaps the
+  CPU-lane answer of the other group and can cancel queued rows; without a CPU lane the same staggering becomes a
+  second model pass (+22.95 ms per round on the width-split layout). Check that the overlap partner exists before
+  transplanting the mechanism.
+- **The RAM tier is compute, not a copy.** A miss costs 0.155 ms at 2.046 MB (13.2 GB/s effective) because the host
+  computes the expert, and the CPU lane is not overlapped (0.038 ms pool window against 0.514 ms work per layer).
+  Fetch counts follow the VRAM pool, not the RAM-tier size: raising the RAM tier from 25 to 40 GB left the fetch
+  counts integer-identical and the texts byte-identical.
+- **Capacity is paid per token.** 96 -> 70 GB of VRAM costs 1.98 ms (6.1%) and 5.8 points of hit rate; at 60 GB the
+  fetch alone is 2.06 ms per token. The tier that fits is a throughput decision, not a free memory saving.
 
 <!-- BEGIN GENERATED REFERENCES -->
 
@@ -187,6 +279,7 @@ Strata (third-party, from its MULTI_GPU.md):
 - [Lock-free cross-device handoff via flags in mapped write-combined host memory (cuStreamWaitValue32/WriteValue32)](<./lock-free-cross-gpu-handoff-mapped-host-wait-value.md>)
 - [Unique-expert dedup: group tokens by expert, load each expert once](<../moe/unique-expert-dedup-token-grouping.md>)
 - [Tensor parallel TP=2 over PCIe without P2P (viable for a dense 27B, rejected for small-active MoE and for MLA q/o splits on x4)](<./tensor-parallel-tp2-over-pcie.md>)
+- [Tensor-parallel expert split across three GPUs without peer-to-peer (TP3, width-split experts)](<./tensor-parallel-expert-split-without-p2p.md>)
 - [Shrinking dual-GPU per-token wait bubbles: late aux enqueue, in-kernel fenced flag store, GPU1 graph pre-launch](<./dual-gpu-per-token-bubble-scheduling.md>)
 - [Porting map for a topology-specific multi-GPU engine to other GPUs and interconnects](<../methodology/multi-gpu-topology-porting-map.md>)
 - [DFlash/DFlash2 block-diffusion drafter](<../speculative/dflash-block-diffusion-drafter.md>)
