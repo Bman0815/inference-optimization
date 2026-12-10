@@ -83,7 +83,7 @@ projects:
     status: default
     date: 2026-12-10
     result: "Production path with the DFlash2 drafter, 200 answer tokens at temperature 0 - 19.72
-      ms per token = 50.7 t/s, 12.06 ms faster than the same layout's AR path; 10,286 VRAM slots
+      ms per token = 50.7 t/s, against 31.78 ms for the same layout's AR path; 10,286 VRAM slots
       across the three stages plus 2,544 in the RAM tier, 0.07 RAM fetches per token"
   - project: other:project-maya
     status: experimental
@@ -182,7 +182,7 @@ The AR path of this layout is **31.779 ms per token** (6 process starts, 0.39% s
 serialises the three stages at batch 1 while the width split keeps all cards busy on every layer.
 
 With the DFlash2 drafter the ranking reverses. The production path - one short prompt, 200 answer
-tokens at temperature 0 - measured **19.72 ms per token = 50.7 t/s**, i.e. **12.06 ms faster** than
+tokens at temperature 0 - measured **19.72 ms per token = 50.7 t/s**, i.e. clearly faster than
 its own AR path and 14.2 ms faster than the same drafter in a width-split window (33.95 ms). The
 reason is the window, not the GEMM: in the layer split the verify window is pipelined, overlaps the
 CPU-lane answer of the other group and cancels queued rows after a failed draft (`c(3) = 1.78`
