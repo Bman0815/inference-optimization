@@ -74,7 +74,7 @@ projects:
     date: 2026-12-10
     result: "Production path with the DFlash2 drafter, 200 answer tokens at temperature 0 - 19.72
       ms per token = 50.7 t/s, 12.06 ms faster than the same layout's AR path; 10,286 VRAM slots
-      and 2,544 RAM-tier slots per card, 0.07 RAM fetches per token"
+      across the three stages plus 2,544 in the RAM tier, 0.07 RAM fetches per token"
   - project: maya
     status: experimental
     date: 2026-12-10
@@ -156,8 +156,8 @@ checked by building all three topologies and running them live.
 The same mechanism at three stages, on cards without peer-to-peer. The cut is `SPLIT='15,30'`, so
 each card owns a contiguous block of 15 of the 45 layers and the residual stream crosses the host
 twice per token. Each card trims its dense weights to its own layers, and the freed VRAM becomes the
-expert pool: **10,286 slots in VRAM plus 2,544 in the RAM tier**, with 0.07 RAM fetches per token on
-the production path.
+expert pool: **10,286 slots in VRAM across the three stages plus 2,544 in the RAM tier**, with 0.07
+RAM fetches per token on the production path.
 
 The AR path of this layout is **31.779 ms per token** (6 process starts, 0.39% spread, bit-exact
 6/6). The same binary under a width-split expert layout (all 45 layers per card, expert width split
@@ -253,7 +253,7 @@ maya (3x MI50, gfx906, no P2P, GLM-5.3-Flash IQ2_S, layers 15/15/15):
 - **Pipelined verify windows are speculation on speculation.** They need state snapshots for rollback and are switched
   off beside batching, helper caches and repetition penalties.
 - **The layout ranking depends on the phase.** On 3x MI50 the layer split is 13.5% slower than a width-split expert
-  layout on pure decode (31.779 vs 27.474 ms/token) and 42% faster with the drafter (19.72 vs 33.95 ms/token). A
+  layout (31.779 vs 27.474 ms/token) and 42% lower time with the drafter (19.72 vs 33.95 ms/token). A
   topology decision made on the AR path alone would have picked the wrong layout for production.
 - **The split's advantage is the cheap window, and the window needs a partner.** The layer-split window overlaps the
   CPU-lane answer of the other group and can cancel queued rows; without a CPU lane the same staggering becomes a

@@ -45,7 +45,8 @@ projects:
     date: 2026-12-09
     result: "k=8 with the same split 63.38 / 63.36 / 63.40 us against 63.39 / 63.33 / 63.40 for the
       unsplit kernel - 0.0% in 3/3, because the split gate requires k*2 <= 8 and does not fire; the
-      gain saturates at k=4, and the opposite direction (8 rows per block) costs -31.6%"
+      gain saturates at k=4, and the opposite direction (8 rows per warp, NR=8, at the full-width
+      form) costs -31.6%"
   - project: maya
     status: rejected
     date: 2026-12-09
@@ -145,10 +146,11 @@ into LDS, so 1024 blocks copy 8 MiB of table per call - twice the L2's capacity 
 LDS of one CU. That is why the table, not the weights, sets the floor at small k: the weights per
 expert are 1.352 MB, but the chain to fill the table is 32.1 us.
 
-The model supplies the k range. Routing picks 8 experts per layer, but a tensor-parallel member sees
-only a slice, and a k=2 or k=4 call is the common shape when the picks are spread. At k=8 the split
-is structurally unavailable, which is exactly the shape where the kernel is most expensive - the
-gain therefore helps the cheap calls most and the expensive call not at all.
+The model supplies the k range. Routing picks 8 experts per layer, and a per-card ownership split
+puts a mean of 3.98 picks on the wall card, with 77.4% of layer events at k <= 4 and 22.6% above
+that. k=4 is therefore the shape the gate can serve most of the time, and k=8 - the shape where the
+kernel is most expensive - is structurally unavailable. The gain helps the cheap calls most and the
+expensive call not at all.
 
 ## Results
 
@@ -159,7 +161,7 @@ gain therefore helps the cheap calls most and the expensive call not at all.
 | maya | k=8, S=2 | same | 63.38 / 63.36 / 63.40 against 63.39 / 63.33 / 63.40 us, 0.0% - gate does not fire |
 | maya | parity | 27 checks, value by value | 27/27 PASS, 0 ULP |
 | maya | vectorised table copy | k=8 | -2.7% - the copy is a chain, not bandwidth |
-| maya | rows per block 8 (opposite direction) | k=8 | -31.6% |
+| maya | 8 rows per warp (NR=8), full-width form | k=8, production down type | -31.6% |
 | maya | bandwidth, corrected | bytes actually read | 67.7 -> 136.2 GB/s at k=2; 167.4 at k=4; 170.6 at k=8 |
 | maya | bandwidth, quoted | pool bytes as denominator | 278 -> 548 GB/s, withdrawn - 4.0x too high |
 | maya | end-to-end at the AR pillar | served path | not measured |
@@ -178,8 +180,8 @@ gain therefore helps the cheap calls most and the expensive call not at all.
 - **Kernel gains are not token gains.** This is a synthetic bench with parity, not a served run.
   The end-to-end effect of the down projection's -36% was not measured, and the down projection is
   only part of the MoE step.
-- **The opposite direction also loses.** More rows per block (8 instead of 4) cost 31.6%; fewer
-  blocks is only good when it removes chains, not when it makes each block longer.
+- **The opposite direction also loses.** A wider row group (8 rows per warp instead of 4) cost 31.6%;
+  fewer blocks is only good when it removes chains, not when it makes each block longer.
 - **Bit-exactness here is cheap to check and was checked.** Same rows, same order, same codebook,
   so value-by-value parity over 27 checks is the right gate; a text hash would be weaker.
 

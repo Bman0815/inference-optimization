@@ -42,7 +42,7 @@ projects:
     date: 2026-12-07
     result: "Tensor-parallel decode 6.02 RAM fetches per token at 98.11% VRAM hit, about 5.2 ms
       per token at 0.86 ms per fetch; the layer-split production path needs 0.07 fetches per token
-      with 10,286 VRAM slots and 2,544 RAM-tier slots per card"
+      with 10,286 VRAM slots across its three stages and 2,544 slots in the RAM tier"
   - project: maya
     status: rejected
     date: 2026-12-09
@@ -194,7 +194,7 @@ which holds all 45 layers per card, needs 6.02.
 | project | variant | conditions | result |
 |---|---|---|---|
 | maya | tensor-parallel tier cost | 3x MI50, 98.11% hit | 6.02 fetches/token, about 5.2 ms at 0.86 ms each |
-| maya | layer-split tier cost | 10,286 VRAM + 2,544 RAM slots per card | 0.07 fetches/token; time not measured |
+| maya | layer-split tier cost | 10,286 VRAM slots across three stages, 2,544 in the RAM tier | 0.07 fetches/token; time not measured |
 | maya | one miss | 2.046 MB / 22.6 MB | 0.155 ms (13.2 GB/s effective) / 1.71 ms |
 | maya | CPU-lane overlap | per layer | 0.038 ms window against 0.514 ms work - not overlapped |
 | maya | disk off, RAM-resident tier | 3136 tokens, 3 cards | 37.10 -> 36.79 ms (0.31 ms), bit-identical md5 9809bf89 |

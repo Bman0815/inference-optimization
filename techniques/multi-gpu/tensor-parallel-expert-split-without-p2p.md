@@ -46,7 +46,8 @@ projects:
     date: 2026-12-10
     result: "Refill off under TP3 (promotion budget 0 when tensor parallel is on) 26.873 -> 21.667
       ms per token, -5.206 ms and -19.4%, 3/3 rounds, byte-identical text; the same arm measured
-      20.86 ms in a later session, at 98.11% VRAM hit and 6.02 RAM fetches per token"
+      20.86 ms in a later session, while the 27.474 anchor itself ran at 98.11% VRAM hit and 6.02
+      RAM fetches per token"
   - project: maya
     status: rejected
     date: 2026-12-10
@@ -230,7 +231,7 @@ bytes buy nothing - the fixed per-layer work and the row dependencies are the co
 | maya | TP3, AR path | 3x MI50, all 45 layers per card, 200 tokens, T=0, 6 process starts | 27.474 ms/token, 0.39% spread, bit-exact 6/6 |
 | maya | layer split 15/15/15, AR | same binary and prompt, 6 starts | 31.779 ms/token, 0.71% spread - TP3 is 13.5% faster |
 | maya | refill off under TP3 | 3 paired rounds, 4 discards + 1 measurement | 26.873 -> 21.667 ms/token (-5.206 ms, -19.4%), identical text |
-| maya | TP3 AR, later session | 3 measurements | 20.86 ms/token, 98.11% VRAM hit, 6.02 RAM fetches/token |
+| maya | TP3 AR, later session | 3 measurements | 20.86 ms/token, 4.49 RAM fetches/token |
 | maya | drafter in the TP3 window | DFlash2, 8 draft rows, T=3-4 | 33.95 ms/token (31.47 with reserve off) against 20.86 AR; 89.6% window, 31% discarded |
 | maya | window at 100% acceptance | arithmetic on the measured round | 74.90 / 3.46 = 21.65 ms/token - still above AR |
 | maya | draft head split, 3 ranks | 520.4 MB Q6_K head, 3 unaligned slices | -0.86 ms/round (-12.1%), acceptance -14.1%, token +4.1%, HTTP 400 in 2/2 |
