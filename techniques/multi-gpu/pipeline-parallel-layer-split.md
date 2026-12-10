@@ -121,6 +121,8 @@ how many unique experts a forward touches, and that changes between plain decode
 
 ## How it works
 
+### Variant A - q4x PP2 (mapped host handoff)
+
 **q4x PP2.** `Topology::Pp2` in `crates/q4x-cuda/src/handoff.rs` (selected by `--topology pp2` or `Q4X_TOPOLOGY=pp2`):
 GPU0 runs layers `0..split`, GPU1 `split..40` of Qwen4-35B-A3B. The handoff reuses the same mapped write-combined
 host buffer as the expert split, with its own monotonic sequence counter (`seq_pp`, flags `PP_FWD`/`PP_BACK`) and
@@ -137,6 +139,8 @@ drafts), and splitting those across both GPUs' HBM nearly doubles the bandwidth 
 aggregate). Prefill touches nearly all experts, so the same logic applies more strongly. The analysis was then
 checked by building all three topologies and running them live.
 
+### Variant B - Strata's layer split and its window options
+
 **Strata's layer split.** Strata splits layers across cards (`--layer-split auto` or a first-layer list like `18` or
 `16,32`; on the test 2x3090 a split at 0-22 / 23-47 for Qwen3.8-Flash-Next). Options worth copying:
 
@@ -151,7 +155,7 @@ checked by building all three topologies and running them live.
   layer) and rebuilds from the real tokens. Cost: a second verify window per card and 160 MiB less expert cache per
   card. Default on for AMD RDNA4 and two Intel Arc B-series cards; opt-in on NVIDIA.
 
-### Three-stage layer split on 3x MI50 (15/15/15, no P2P)
+### Variant C - three-stage split on 3x MI50 (15/15/15, no P2P)
 
 The same mechanism at three stages, on cards without peer-to-peer. The cut is `SPLIT='15,30'`, so
 each card owns a contiguous block of 15 of the 45 layers and the residual stream crosses the host
@@ -198,6 +202,12 @@ model whose experts are too big for one card forces a split of some kind.
 Strata's documentation adds a further case: when the CPU expert pool is the bottleneck (experts that do not fit in
 VRAM are computed on the CPU), a layer split onto a second identical card pays most, because it moves expert work off
 the CPU, not because of link traffic.
+
+On 3x MI50 the split's value is the verify window, not the decode path. The AR path of 15/15/15 is 13.5% slower
+than a width-split expert layout because three stages take turns at batch 1, but the same layout reaches 19.72 ms
+per token with a drafter against 33.95 ms for the width split, because its window can be pipelined against the
+CPU-lane answer and cancelled after a failed draft while the width-split window cannot. A model with a drafter and a
+CPU expert lane therefore wants the layer split; a model without either wants the width split.
 
 ## Results
 

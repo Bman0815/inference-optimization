@@ -37,7 +37,7 @@ projects:
   - project: maya
     status: experimental
     date: 2026-12-09
-    result: "k=2 down projection 38.98 / 39.97 / 39.90 -> 19.74 / 20.16 / 19.85 us (-50%, 6/6
+    result: "k=2 down projection 39.90 / 39.97 / 38.98 -> 19.85 / 20.16 / 19.74 us (-50%, 6/6
       rounds), 27/27 parity bit-identical; k=4 50.47 / 50.01 / 49.82 -> 32.30 / 31.82 / 32.69 us
       (-36%, 6/6); synthetic kernel bench, end-to-end effect not measured"
   - project: maya
@@ -156,7 +156,7 @@ expensive call not at all.
 
 | project | variant | conditions | result |
 |---|---|---|---|
-| maya | k=2, S=2 | FF 768, 8 experts, 60 calls per graph, 3 rounds | 38.98 / 39.97 / 39.90 -> 19.74 / 20.16 / 19.85 us, -50% in 6/6 |
+| maya | k=2, S=2 | FF 768, 8 experts, 60 calls per graph, 3 rounds | 39.90 / 39.97 / 38.98 -> 19.85 / 20.16 / 19.74 us, -50% in 6/6 |
 | maya | k=4, S=2 | same | 50.47 / 50.01 / 49.82 -> 32.30 / 31.82 / 32.69 us, -36% in 6/6 |
 | maya | k=8, S=2 | same | 63.38 / 63.36 / 63.40 against 63.39 / 63.33 / 63.40 us, 0.0% - gate does not fire |
 | maya | parity | 27 checks, value by value | 27/27 PASS, 0 ULP |
