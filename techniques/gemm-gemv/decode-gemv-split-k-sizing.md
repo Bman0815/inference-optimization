@@ -26,6 +26,7 @@ models:
   - DeepSeek-V4.1-Flash-1017
   - Qwen4-35B-A3B
   - Qwen3.5-9B Q4_K_M GGUF
+  - Nanbeige4.3-3B
 bottleneck: memory bandwidth
 related:
   - amd-wvsplitk-gemv-decode-lessons
@@ -61,6 +62,12 @@ projects:
     date: 2026-10-13
     result: "qtile_q4_k_32 on RTX 5090: 27.5 us at split 8 -> 24.7 us at split 16, not counted because
       it changes rounding"
+  - project: nbx
+    status: rejected
+    date: 2026-12-09
+    result: "RTX 3090 at 230 W, Nanbeige4.3-3B Q4_K_M M=8 spec verify: NBX_SPLITK=2 atomicAdd gave no
+      step speedup (10.26 vs 10.21 ms/step) and broke greedy determinism; 4-tile qgemm_swiglu_q
+      regressed M=1 decode 140.3 -> 131.8 tok/s from 4x fewer blocks and register pressure"
 lineage:
   origin: Split-K itself is a standard GEMM decomposition (CUTLASS ships split-K and stream-K
     kernels). The sizing rules here (per-arch k-split tables, a per-launch wave target with a
@@ -155,6 +162,7 @@ fix-up tails of 1.5-4 us, which is why the large-M story lives in [split-k-cost-
 | volta | V100-SXM2-32GB | dense 4-bit matmuls at 8 tokens, even K chunks, >= 3 blocks/SM | 250 -> 145 us per layer (91 us floor) |
 | q4x | RTX 3090 | DFlash2 down_proj and HC split-K | part of Step 4, 12.4 ms per step (no isolated number) |
 | sass | RTX 5090 | qtile_q4_k_32, split 8 -> 16 | 27.5 -> 24.7 us, not bit-exact, not counted |
+| nbx | RTX 3090 (230 W) | Nanbeige4.3-3B Q4_K_M `M=8` spec verify, `NBX_SPLITK=2` (`atomicAdd`) | 10.21 -> 10.26 ms/step (no gain, broke greedy determinism, rejected); 4-tile `qgemm_swiglu_q` regressed `M=1` 140.3 -> 131.8 tok/s (rejected) |
 
 On the MI325X the prefetch depth (X1U 4/6/8) was flat once the wave count was right, so the wave count, not prefetch,
 was the lever. A related tuning on the same GPU's verify pass (one k-unit in flight per wave instead of two in the

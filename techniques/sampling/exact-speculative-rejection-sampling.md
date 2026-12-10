@@ -27,6 +27,7 @@ models:
   - DeepSeek-V4.1-Flash-1017
   - Qwen4-35B-A3B
   - Qwen3.8-Flash-Next
+  - Nanbeige4.3-3B
 bottleneck: latency/launch
 related:
   - temperature-matched-stochastic-drafting
@@ -77,6 +78,13 @@ projects:
     date: unknown
     result: sampled drafting raised acceptance (Radeon 8060S 52.8% -> 59.9%, 41.1 -> 44.9 tok/s) but on
       an RTX 3060 decode stayed 43.3 vs 42.8 tok/s, inside run-to-run spread; kept opt-in
+  - project: nbx
+    status: default
+    date: 2026-12-09
+    result: "RTX 3090 at 230 W, Nanbeige4.3-3B Q4_K_M + DFlash2 W4 + 49K head: ungraphed single-token
+      fallback ~131.0 tok/s -> CUDA-graphed lossless spec sampling 239.3 tok/s at T=0.6 (9.66
+      ms/step) and 253.9 tok/s at T=1.0 (9.81 ms/step, 291.7 tool_xml), matching greedy 253.7 tok/s
+      (9.71 ms/step)"
 lineage:
   origin: "Speculative sampling: Leviathan, Kalman and Matias (Google, 2023) and Chen et al.
     (DeepMind, 2023). Prompt-lookup drafting from Apoorv Saxena's prompt-lookup-decoding. The
@@ -150,6 +158,11 @@ with `qrow < 0` (prompt-lookup or bonus rows) sample p directly. Each row needs 
 (`philox((i, step_lo, step_hi, 0), seed).x >> 8` scaled to [0, 1)), so uniforms can be generated inside CUDA graphs
 without RNG state; the host side uses SplitMix64.
 
+**CUDA-graphed DFlash2 + lookup rejection sampling (nbx).** nbx captures both the stochastic DFlash2 selector walk
+(`df_walk_sampled`) and exact Leviathan/Chen acceptance + residual resampling (`spec_accept_sampled`, supporting both
+DFlash2 drafts and prompt-lookup one-hot drafts) inside the same CUDA graph as target verification, eliminating the
+ungraphed `T > 0` fallback path and keeping step latency identical to greedy (`9.66-9.81 ms` vs `9.71 ms`).
+
 **Verify batch shape (dsx AMD).** `DSXA_VERIFY_ROWS=31` caps the total verify rows per step: with five desired
 proposals it allows lengths 5/5/5/5/5/4/3/2 at one through eight sessions, because throughput dropped when the verify
 batch crossed 32 rows on that engine (cause unresolved).
@@ -179,6 +192,7 @@ each verified row's logits and walks the vocabulary on one core can eat the whol
 | qfnx | 2x RTX 3090 + CPU experts, greedy suite | MTP-1 acceptance 89.10-89.16%, 3.15 tokens/step live; removing an old spec fallback policy gave 96.19 tok/s median (+15.9%) |
 | Strata | Radeon 8060S UD-Q4_K_XL, `--spec 4 --mtp`, T=1.0, 12-13 requests per arm | coupled/Gumbel drafts: accepted 52.8% -> 59.9%, 41.1 -> 44.9 tok/s |
 | Strata | RTX 3060 IQ3_XXS, 12 interleaved pairs | 62.1% -> 66.9% -> 68.0% accepted, decode 43.3 vs 42.8 tok/s (noise); median tok/s at T 0.3/0.7/1.0: default 42.4/43.2/43.3, coupled 40.6/42.4/43.3, rejection sampling 41.0/42.6/42.6 |
+| nbx | RTX 3090 at 230 W, Nanbeige4.3-3B Q4_K_M + DFlash2 W4 + 49K head, 4 cases, gen 512 | ungraphed single-token fallback ~131.0 tok/s -> CUDA-graphed lossless spec sampling 239.3 tok/s avg at T=0.6 (`9.66 ms/step`, `325.9` code, `272.0` tool_xml) and 253.9 tok/s avg at T=1.0 (`9.81 ms/step`, `321.1` code, `291.7` tool_xml), matching greedy 253.7 tok/s (`9.71 ms/step`) |
 
 ## Tradeoffs and pitfalls
 

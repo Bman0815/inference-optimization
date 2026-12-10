@@ -25,11 +25,13 @@ hardware_features:
   - 16-byte vector loads
 model_features:
   - MoE experts quantized to a trellis code (T16 / EXL3-style, 1.5-2.5 bpw)
+  - dense looped layers quantized to T16 (3.0-5.0 bpw)
   - Hadamard-128 rotated inputs (suh / svh)
-  - few tokens per expert at decode and verify
+  - few tokens per expert or verify step at decode and verify
 models:
   - DeepSeek-V4.1-Flash-1017
   - Qwen3.8-Flash-Next
+  - Nanbeige4.3-3B
 bottleneck: compute
 related:
   - t16-trellis-codebook
@@ -52,6 +54,7 @@ related:
   - gpu-power-cap-throttles-microbenchmarks
   - nvfp4-dp4a-integer-gemv
   - token-count-kernel-dispatch
+  - loop-aware-joint-hessian-calibration
 projects:
   - project: dsx
     status: default
@@ -64,6 +67,13 @@ projects:
     date: 2026-12-08
     result: "RTX 3090 t16_bench vs the fp32 T16 kernels: T=1 5 experts 59.9 -> 32.3 us; T=5 50 picks
       over 10 experts 175.2 -> 75.1 us; full eval KL 0.00849 -> 0.00783, 150.5 -> 192.0 rows/s"
+  - project: nbx
+    status: opt-in
+    date: 2026-12-09
+    result: "RTX 3090 at 230 W, Nanbeige4.3-3B M=8 spec verify: tile-major xs + fused prep + 4 warps
+      cut T16 k8 step 12.19 -> 11.57 ms (215.9 tok/s avg, 327.9 code) and k10 13.95 ms (186.3 tok/s,
+      KL 0.01374 = 2.36x below Q4_K_M); still slower than Q4_K_M (9.71 ms, 253.7 tok/s) because 230 W
+      throttles SM clocks to ~1,010 MHz and leaves T16 SM86 INT32-pipe-bound"
 lineage:
   origin: The trellis format is QTIP (Tseng et al., Cornell RelaxML) as implemented in turboderp's
     ExLlamaV3 (EXL3); T16 is dsx's 16-bit-multiply codebook (0x3A2F) patched into exllamav3's
@@ -212,6 +222,28 @@ KL 0.00849 -> 0.00783, top-1 98.59%, 150.5 -> 192.0 rows/s. Live decode went fro
 with this and other changes. Measured issue cost of the dp4a kernel: 3.5-3.8 instructions per weight, ~30-35% of the
 3090's issue rate at 880 GB/s. GPU experts had been 35% of verify time before.
 
+**nbx, RTX 3090 at 230 W power cap (Nanbeige4.3-3B dense looped model, W4 drafter + 49K Q4_0 draft head, 4-case greedy spec decode, 707-row FP32 golden eval):**
+
+nbx ported the T16 INT8 MMA path to dense projections with tile-major coalesced activation packing
+(`pairs[K/16][8][32B]`), fused `t16_rms_prep_q` / `t16_rms_prep_q2`, fused `t16_swiglu_post`, `PF = 2`, and 4 warps per
+block (cutting `k8` spec step from `12.19` to `11.57 ms/step`), and compared four T16 rates against `Q4_K_M`:
+
+| Format | Avg bpw | Body Size | Mean KL | Top-1 | Plain tok/s | Spec Step | Greedy Spec Avg (`code_think`) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `Q4_K_M` (GGUF native) | 5.06 | 1.993 GB | 0.03236 | 93.20% | **138.1** | **9.71 ms** | **253.7 tok/s** (`333.5`) |
+| T16 `k10` (iso-size) | 5.007 | 1.971 GB | **0.01374** (2.36x lower) | **95.90%** | 85.4 | 13.95 ms | 186.3 tok/s (`263.4`) |
+| T16 `k8` v2 (-21% body) | 4.007 | 1.577 GB | 0.04929 | **93.49%** | 105.8 | 11.57 ms | 215.9 tok/s (`327.9`) |
+| T16 `k7` (-31% body) | 3.507 | 1.380 GB | 0.07843 | 89.96% | 107.7 | 12.68 ms | 193.5 tok/s (`262.1`) |
+| T16 `k6` (-41% body) | 3.007 | 1.184 GB | 0.15105 | 87.13% | 115.4 | 12.03 ms | 203.9 tok/s (`275.2`) |
+
+**Power-cap clock asymmetry (nbx, 230 W on RTX 3090):** Under a 230 W cap, RTX 3090 SM clocks throttle to **1,005-1,035
+MHz** during `M = 8` verification while HBM stays at 9,501 MHz (`889.5 GB/s` sustained streaming ceiling). `Q4_K_M`
+unpacks weights with ~10 INT ops per 256 bytes (`m16n8k32`, 512 weights/MMA) and stays HBM-bandwidth-bound
+(`~700-830 GB/s`, `9.71 ms/step`), whereas T16 requires ~26 INT ops per 128 bytes (~5x higher INT ALU/byte) plus 2x as
+many MMAs and hits the SM86 INT32 pipe ceiling (`~380-580 GB/s`, `11.57 ms/step` even when saving `832 MB/step` across
+two loops at `k8`). On a power-capped 3090, T16 therefore trades `M = 8` step speed for fidelity (`k10`, 2.36x lower KL
+at iso-size) or VRAM (`k8`, -21% body with higher top-1 than `Q4_K_M`).
+
 ## Tradeoffs and pitfalls
 
 - **Int8 activations are lossy**: ~1.03-1.1e-2 relative L2 per expert vs f32 (the same as the CPU AVX-VNNI tier).
@@ -264,5 +296,6 @@ with this and other changes. Measured issue cost of the dp4a kernel: 3.5-3.8 ins
 - [GPU power cap throttles back-to-back microbenchmarks](<../methodology/gpu-power-cap-throttles-microbenchmarks.md>)
 - [NVFP4 decode GEMV via integer dp4a (E2M1 x 2 as exact int8)](<./nvfp4-dp4a-integer-gemv.md>)
 - [Row-count-based kernel dispatch for quantized matmuls (GEMV / decode-in-MMA / dequant+cuBLAS)](<./token-count-kernel-dispatch.md>)
+- [Loop-aware joint Hessian calibration for recurrent-depth (looped) transformers](<../quant-calibration/loop-aware-joint-hessian-calibration.md>)
 
 <!-- END GENERATED REFERENCES -->

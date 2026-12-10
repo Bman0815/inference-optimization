@@ -84,6 +84,12 @@ sources:
     title_status: verified
     metadata_url: https://huggingface.co/api/models/Nanbeige/Nanbeige4.3-33B
     published: 2026-10-24
+  - url: https://huggingface.co/Nanbeige/Nanbeige4.3-3B
+    title: Nanbeige/Nanbeige4.3-3B
+    kind: model
+    title_status: verified
+    metadata_url: https://huggingface.co/api/models/Nanbeige/Nanbeige4.3-3B
+    published: 2026-12-08
   - url: https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored
     title: OpenUncensored/Qwen4-35B-A3B-Uncensored
     kind: model

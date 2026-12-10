@@ -276,7 +276,11 @@ test("read-only API filters, sorts, paginates and resolves sources", async () =>
           match: "literal",
         }),
     ).then((r) => r.json());
-    assert.equal(exact.total, 12);
+    const expectedExact = records.filter((t) =>
+      (JSON.stringify(t) + "\n" + t.body).includes("arxiv.org/abs/2406.11235"),
+    ).length;
+    assert.equal(exact.total, expectedExact);
+    assert.ok(exact.total >= 13);
     const none = await fetch(
       base +
         "/techniques?" +

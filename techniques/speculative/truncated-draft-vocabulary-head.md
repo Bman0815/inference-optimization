@@ -28,6 +28,7 @@ models:
   - Qwen3.8-27B
   - Qwen4-35B-A3B
   - Qwen3.8-Flash-Next
+  - Nanbeige4.3-3B
 bottleneck: memory bandwidth
 related:
   - native-mtp-chained-self-speculation
@@ -60,6 +61,13 @@ projects:
     date: unknown
     result: "Qwen3.8-27B on one RTX 3090, single stream: 93 / 99 -> 107 / 109 tok/s from recounting the
       list over the model's own outputs (coverage 92% -> 97.5%, code 83% -> 96%)"
+  - project: nbx
+    status: default
+    date: 2026-12-09
+    result: "Nanbeige4.3-3B (166K vocab), RTX 3090 at 230 W: draft head 419 MB (Q6_K 166K) -> 85 MB
+      (Q4_0 49K, 4.9x smaller); coverage 98.96% code, 94.79% prose, 94.00% tool XML, 85.19% Chinese;
+      with W4 drafter cut spec step 10.58 -> 9.71 ms, 4-case greedy avg 240.1 -> 253.7 tok/s
+      (512/512 exact)"
 lineage:
   origin: FR-Spec (frequency-ranked draft vocabulary, arXiv 2502.14856) for the idea; syv-ai/HyperQwen
     (maintainer mhenrichsen) for the 40,960-id calibrated MTP draft head on Qwen3.x, which q4x and
@@ -106,6 +114,7 @@ to compute over them.
 | q4x | count corpus tokens (90/10 deterministic train/held-out split by chunk); reserve up to 24,000 ids (60% of budget) from Qwen4's BPE merge-rank order as a prior, fill the rest by corpus frequency with ties broken by BPE rank; always add all single-byte tokens and every special id (>= 248,044) | 40,960 | held-out 99.86%, teacher top-1 97.14% |
 | qfnx | accumulate the full-vocabulary teacher probability per id over calibration data, sort by mass, keep the top 40,960 plus special ids, store as an ascending list | 40,960 | 99.938% of teacher mass |
 | HyperQwen | count tokens over the model's own generated outputs (5.4M tokens) instead of web text | 40,960 | 97.5% of generated tokens (96% on code) |
+| nbx | corpus-calibrated shortlist plus pinned high-ID single-character base range (`152,343..156,500`) and special control tokens (`166,096..166,144`), gathered into a compact `Q4_0` head (`85 MB` vs `419 MB` `Q6_K`) | 49,152 | 98.96% code, 94.79% prose, 94.00% tool XML, 85.19% Chinese |
 
 **Computing over them.** pocket-engine needs nothing new: the first 65,536 rows are a prefix of the existing
 matrix, so the draft GEMV just runs with fewer rows and costs no extra memory. For an arbitrary id list there are
@@ -148,6 +157,11 @@ about 1.45 ms.
 **qfnx** (Qwen3.8-Flash-Next 177B, 2x RTX 3090 + CPU). The teacher-mass list holds 99.938% of teacher probability;
 MTP-1 teacher-forced acceptance is 89.16%, and a 4-draft chain costs 1.66-2.30 ms.
 
+**nbx** (Nanbeige4.3-3B 166K vocab, RTX 3090 at 230 W). Gathering 49,152 calibrated rows into a compact `Q4_0` draft
+head cut the draft `lm_head` 4.9x (`419 MB` `Q6_K` 166K -> `85 MB` `Q4_0` 49K) while covering 98.96% code, 94.79%
+prose, 94.00% tool XML, and 85.19% Chinese. Paired with `NBX_DFLASH_W4=1`, spec step dropped from 10.58 to 9.71 ms and
+4-case greedy average rose from 240.1 to 253.7 tok/s (`333.5` code, 512/512 exact).
+
 ## Tradeoffs and pitfalls
 
 - **The list is language- and domain-specific, and misses are expensive.** HyperQwen's list (English, Danish,
@@ -164,8 +178,12 @@ MTP-1 teacher-forced acceptance is 89.16%, and a 4-draft chain costs 1.66-2.30 m
 - **Not free on all traffic.** On HyperQwen's English test the full head was a consistent 2% slower than the shipped
   list on the maintainer's box and inside noise on the reporter's, so the truncation is a small win where it fits and
   a large loss where it does not.
-- **Always include byte and special tokens.** q4x forces all single-byte tokens and every special id into the list so
-  that control tokens and byte fallback stay draftable.
+- **Always include byte, single-character fallback, and special tokens — and check where they live in the ID space.**
+  q4x forces all single-byte tokens and every special id into the list so control tokens and byte fallback stay
+  draftable. On tokenizers like Nanbeige4.3-3B's, single-character base tokens do not live at the bottom of the ID
+  table: they sit in a high-ID block (`152,343..156,500`) alongside special control tokens (`166,096..166,144`), so
+  naive low-ID or frequency-only shortlists silently drop rare punctuation, XML delimiters, and fallback characters
+  unless those high-ID ranges are pinned explicitly.
 - **Record conflicts.** One q4x record says its list came from the model's own generations (99.4% coverage); the
   repo's `build_draft_assets.py` counts a text corpus with a BPE prior, which is what this page describes. HyperQwen's
   script docstring describes an older list (8.8M tokens, 95% held-out) than its docs (5.4M model-output tokens, 97.5%).
