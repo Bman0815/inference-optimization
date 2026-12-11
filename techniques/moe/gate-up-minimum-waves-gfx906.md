@@ -251,6 +251,6 @@ the lever is to issue the next row's loads before the current row's wait.
 - [Fix grid underfill so small kernels cover every SM](<../low-level-gpu/grid-underfill-more-ctas.md>)
 - [Warp-owned K-slice GEMV MoE at one token (lee101 g1 / gk paths)](<./warp-owned-k-slice-gemv-moe-t1.md>)
 - [Last-wave tail splitting for MoE work items](<./moe-last-wave-tail-splitting.md>)
-- [Pick-list split-K for the MoE down projection (two passes over half the picks)](<../low-level-gpu/pick-list-split-k4-gfx906.md>)
+- [Two row slots per expert on the MoE down projection (half the grid, half the table chains)](<../low-level-gpu/pick-list-split-k4-gfx906.md>)
 
 <!-- END GENERATED REFERENCES -->
