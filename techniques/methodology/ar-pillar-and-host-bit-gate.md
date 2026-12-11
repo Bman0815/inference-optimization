@@ -244,13 +244,13 @@ the reason the anchor exists.
 
 | project | variant | conditions | result |
 |---|---|---|---|
-| maya | undrafted anchor, short prompt | 3x MI50, T=0, 200 tokens, 6 starts per arm | 29.458 ms/token (33.9 t/s), sd 0.17%, class 0.08% |
-| maya | undrafted anchor, long prompt | 131,053-token prompt, T=0 | 45.222 ms/token; served path 33.641 ms/token |
-| maya | served path determinism | one 84-token prompt, 80 requests, T=0, top_p 1 | 62 distinct answer texts; 1.02% inside a trajectory (max 1.78%), 17.28% across (19.123-22.681 ms) |
+| maya | undrafted anchor, short prompt | 3x MI50, T=0, 200 tokens, 6 starts per arm | 29.458 ms/token (33.9 t/s), sd 0.17%, class 0.08%; canon text hash per process |
+| maya | undrafted anchor, long prompt | 131,053-token prompt, T=0 | 45.222 ms/token; served path 33.641 ms/token; same answer text in 12/12 |
+| maya | served path determinism | one 84-token prompt, 80 requests, T=0, top_p 1 | 62 distinct answer texts; 1.02% inside a trajectory (max 1.78%), 17.28% across (19.123-22.681 ms); bit-exact no - that is the finding |
 | maya | per-process medians | same data, 8 processes | 20.093-22.015 ms/token, 8.92% over processes; position medians drift 19.93 -> 21.86 |
-| maya | three arms at ~0.1% | 6 starts per arm, order rotated | 32.541 -> 32.533 ms (-0.025%), 32.530 -> 32.502 (-0.086%), 32.531 -> 32.507 (-0.074%, 6/6 non-overlapping) |
-| maya | upstream batching patch, expected 0.5-2.2% | 2 pairs, 2 processes per arm | pair 1 -1.55 ms (-6.6%), pair 2 +1.67 ms (+7.7%); same arm against itself 1.86 ms (8.6%) -> not decidable, rejected |
-| maya | -3.10% arm at the pillar | 2 rounds x 5 positions, text hash gate | 27.920 -> 27.056 ms/token, 10/10 identical text, adopted |
+| maya | three arms at ~0.1% | 6 starts per arm, order rotated | 32.541 -> 32.533 ms (-0.025%), 32.530 -> 32.502 (-0.086%), 32.531 -> 32.507 (-0.074%, 6/6 non-overlapping); text hash identical per arm |
+| maya | upstream batching patch, expected 0.5-2.2% | 2 pairs, 2 processes per arm | pair 1 -1.55 ms (-6.6%), pair 2 +1.67 ms (+7.7%); same arm against itself 1.86 ms (8.6%) -> not decidable, rejected; text hash not used as a gate in this run |
+| maya | -3.10% arm at the pillar | 2 rounds x 5 positions, text hash gate | 27.920 -> 27.056 ms/token, 10/10 identical text (bit gate passed), adopted |
 | maya | kernel arms in one binary | 5 variants, 3 interleaved rounds, 60 calls per arm | 15/15 parity bit-identical; rank stable on a loaded card (-2.9%, -31.6% in 3/3), absolute times indicative |
 
 ## Tradeoffs and pitfalls
