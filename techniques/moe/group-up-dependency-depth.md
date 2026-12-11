@@ -232,16 +232,16 @@ bit-exact by construction.
 
 | project | variant | conditions | result |
 |---|---|---|---|
-| maya | production control | FF 768, k=8, 8 experts, 192 blocks, synthetic bench, 3 rounds | 79.50 / 79.28 / 80.40 us = 200.5-203.4 GB/s, 26% of the 775 GB/s ceiling |
-| maya | production control | FF 672 | 181 GB/s (9.74 us per expert) |
-| maya | half the threads, 16 waves/CU | same bench | 100.68 / 100.50 / 100.52 us, -31.6% (3/3) |
-| maya | twice the blocks (RB16) | same bench | +7%, measured separately |
-| maya | LDS sign table | same bench | 82.58 / 82.73 / 82.56 us, -2.9% (3/3) |
-| maya | forced 32-VGPR cap | same bench | -480% with 184 B of spill |
-| maya | byte-linearity | k=8 / 4 / 2, per-expert time | 9.94 us at k=8; 10.06 / 10.09 / 10.23 us at k=8 / 4 / 2 - no fixed share |
-| maya | down projection | k=8, S=1 | 10.81 MB in 63.37 us = 170.6 GB/s, 32.1 us dependent chain, marginal 346 GB/s |
-| maya | static state split | no PMC on this box | wait_global 58.0 us, wait_lds 12.0, compute 5.6; sum 80.45 against 80.48 measured |
-| maya | dependency-depth lookahead | designed, not measured on gate/up | expected -5 to -10% (-0.17 to -0.34 ms per token), not claimed |
+| maya | production control | FF 768, k=8, 8 experts, 192 blocks, synthetic bench, 3 rounds | 79.50 / 79.28 / 80.40 us = 200.5-203.4 GB/s, 26% of the 775 GB/s ceiling; bit-exact yes (15/15 parity, 0 ULP) |
+| maya | production control | FF 672 | 181 GB/s (9.74 us per expert); bit-exact here not measured |
+| maya | half the threads, 16 waves/CU | same bench, 3 interleaved rounds | 100.68 / 100.50 / 100.52 us, -31.6% (3/3); bit-exact yes |
+| maya | twice the blocks (RB16) | same bench | +7%, measured separately; bit-exact yes |
+| maya | LDS sign table | same bench, 3 interleaved rounds | 82.58 / 82.73 / 82.56 us, -2.9% (3/3); bit-exact yes |
+| maya | forced 32-VGPR cap | same bench | -480% with 184 B of spill; not adoptable (spill arm) |
+| maya | byte-linearity | k=8 / 4 / 2, per-expert time | 9.94 us at k=8; 10.06 / 10.09 / 10.23 us at k=8 / 4 / 2 - no fixed share; same bytes per expert, arm-internal |
+| maya | down projection | k=8, S=1 | 10.81 MB in 63.37 us = 170.6 GB/s, 32.1 us dependent chain, marginal 346 GB/s; bit-exact yes against the earlier run of the same kernel |
+| maya | static state split | no PMC on this box | wait_global 58.0 us, wait_lds 12.0, compute 5.6; sum 80.45 against 80.48 measured - a calibrated model, not a counter reading |
+| maya | dependency-depth lookahead | designed, not measured on gate/up | expected -5 to -10% (-0.17 to -0.34 ms per token), not claimed; bit-exact by construction, not measured |
 
 ## Tradeoffs and pitfalls
 
