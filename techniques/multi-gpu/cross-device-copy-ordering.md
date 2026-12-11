@@ -233,7 +233,7 @@ was taken from it is the ordering discipline above.
 ## References
 
 - [mw00/project-maya](<https://github.com/mw00/project-maya>)
-- [github.com/bespokeontology/hy4-flash-wht128-hlut4](<https://github.com/bespokeontology/hy4-flash-wht128-hlut4>)
+- [bespokeontology/hy4-flash-wht128-hlut4](<https://github.com/bespokeontology/hy4-flash-wht128-hlut4>)
 
 ## Related techniques
 
