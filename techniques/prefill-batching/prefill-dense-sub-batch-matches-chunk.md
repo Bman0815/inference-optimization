@@ -12,7 +12,7 @@ summary: A prefill chunk of 2,048 tokens was being processed in two mixer sub-ba
   29,183 to 27,178 ms (-6.87%, 280.7 -> 301.4 t/s) and a 21,751-token prompt from 68,988 to 66,867 ms
   (-3.07%, 315.3 -> 325.3 t/s), text-identical (sha 2d7d1e06b2fbecc0 both arms) and with decode
   unchanged (29,319/29,342 ms per token against a 29,458 anchor). It is a start-path variable, no
-  engine bit changes. Two obvious follow-ups did not move: a deeper prestage ring (+0.03%, it takes
+  engine bit changes. Two obvious follow-ups did not move - a deeper prestage ring (+0.03%, it takes
   its slots out of the same pool) and a 4,096 sub-batch (a no-op, the chunk planner does not lend one).
 hardware:
   - 3x AMD Instinct MI50 (gfx906, wave64, 32 GB VRAM), layer-split 15/30, no peer-to-peer
@@ -211,3 +211,20 @@ arms, `predicted_ms / predicted_n` for the decode arms.
 - **Do not convert the phase split into a speed-up claim.** "Mixer 2,684 of 4,880 ms" is a measured
   decomposition of the wall; the +80% is what an infinitely fast delivery would leave, an arithmetic
   bound with a component that cannot be removed.
+
+<!-- BEGIN GENERATED REFERENCES -->
+
+## References
+
+- [mw00/project-maya](<https://github.com/mw00/project-maya>)
+
+## Related techniques
+
+- [Prefill expert streaming from host RAM through rotating VRAM staging buffers](<./prefill-expert-streaming-staging-buffers.md>)
+- [Larger prefill chunks to amortize per-chunk costs](<./large-prefill-chunk-size.md>)
+- [Prefill chunk cadence as a decode-latency vs prefill-rate knob](<./prefill-cadence-vs-decode-latency.md>)
+- [Grouped NVFP4 W4A16 mixed-input GEMM for prefill MoE](<../moe/grouped-nvfp4-w4a16-prefill-moe-gemm.md>)
+- [Tiered MoE expert placement across VRAM, host RAM and NVMe](<../offload-memory/tiered-expert-placement-vram-ram-nvme.md>)
+- [Bytes-per-token roofline model of decode speed](<../methodology/roofline-bytes-per-token-decode-model.md>)
+
+<!-- END GENERATED REFERENCES -->
