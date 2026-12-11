@@ -229,8 +229,8 @@ a shape, not a token time.
 
 ## Related techniques
 
-- [Pick-list split-K for the MoE down projection (two passes over half the picks)](<../low-level-gpu/pick-list-split-k4-gfx906.md>)
-- [Fixed resident wave count on the gate/up expert kernel (MINWAVES, register cap to two blocks per CU)](<../moe/gate-up-minimum-waves-gfx906.md>)
+- [Two row slots per expert on the MoE down projection (half the grid, half the table chains)](<../low-level-gpu/pick-list-split-k4-gfx906.md>)
+- [Two blocks per CU on the gate/up expert kernel by moving a cold branch out, not by a declared wave count](<../moe/gate-up-minimum-waves-gfx906.md>)
 - [Deterministic fixed-order reductions instead of float atomics](<./deterministic-fixed-order-reductions.md>)
 - [Warp/wave owns whole weight rows over full K with many nontemporal loads in flight](<../gemm-gemv/warp-per-row-full-k-skinny-gemv.md>)
 - [ggml IQ1_S/IQ2 lattice codebook expert formats and decode kernels](<../quant-weights/ggml-iq-codebook-expert-kernels.md>)

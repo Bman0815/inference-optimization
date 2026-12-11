@@ -269,11 +269,11 @@ kernels). A kernel this far from its byte ceiling has to be won on instructions.
 ## Related techniques
 
 - [SASS audit: hoist address math out of the hot loop's back-edge](<../low-level-gpu/loop-invariant-address-hoisting.md>)
-- [Fixed resident wave count on the gate/up expert kernel (MINWAVES, register cap to two blocks per CU)](<./gate-up-minimum-waves-gfx906.md>)
+- [Two blocks per CU on the gate/up expert kernel by moving a cold branch out, not by a declared wave count](<./gate-up-minimum-waves-gfx906.md>)
 - [Free-math-per-weight-byte instruction budget for low-bit formats](<../methodology/per-weight-instruction-budget.md>)
 - [Little's-law bytes-in-flight sizing for HBM weight streaming](<../low-level-gpu/littles-law-bytes-in-flight-weight-streaming.md>)
 - [Warp-owned K-slice GEMV MoE at one token (lee101 g1 / gk paths)](<./warp-owned-k-slice-gemv-moe-t1.md>)
-- [Pick-list split-K for the MoE down projection (two passes over half the picks)](<../low-level-gpu/pick-list-split-k4-gfx906.md>)
+- [Two row slots per expert on the MoE down projection (half the grid, half the table chains)](<../low-level-gpu/pick-list-split-k4-gfx906.md>)
 - [Lab-to-engine gain transfer pitfalls](<../methodology/lab-to-engine-transfer-pitfalls.md>)
 
 <!-- END GENERATED REFERENCES -->

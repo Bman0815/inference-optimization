@@ -272,7 +272,7 @@ format that raises instruction count per weight raises the whole decode window l
 - [EXL3 / QTIP bitshift trellis quantization (mul1 codebook + Hadamard-128)](<./exl3-qtip-trellis-quant.md>)
 - [ggml IQ1_S/IQ2 lattice codebook expert formats and decode kernels](<./ggml-iq-codebook-expert-kernels.md>)
 - [ik_llama.cpp KT trellis types (IQ1_KT/IQ2_KT/IQ3_KT)](<./ik-llama-kt-trellis-types.md>)
-- [Fixed resident wave count on the gate/up expert kernel (MINWAVES, register cap to two blocks per CU)](<../moe/gate-up-minimum-waves-gfx906.md>)
+- [Two blocks per CU on the gate/up expert kernel by moving a cold branch out, not by a declared wave count](<../moe/gate-up-minimum-waves-gfx906.md>)
 - [RAM-tier fetch cost on gfx906 (host-computed misses, per-token round trips, RAM-disk pack)](<../offload-memory/ram-tier-fetch-cost-gfx906.md>)
 
 <!-- END GENERATED REFERENCES -->

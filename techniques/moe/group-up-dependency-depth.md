@@ -273,8 +273,8 @@ bit-exact by construction.
 
 ## Related techniques
 
-- [Fixed resident wave count on the gate/up expert kernel (MINWAVES, register cap to two blocks per CU)](<./gate-up-minimum-waves-gfx906.md>)
-- [Pick-list split-K for the MoE down projection (two passes over half the picks)](<../low-level-gpu/pick-list-split-k4-gfx906.md>)
+- [Two blocks per CU on the gate/up expert kernel by moving a cold branch out, not by a declared wave count](<./gate-up-minimum-waves-gfx906.md>)
+- [Two row slots per expert on the MoE down projection (half the grid, half the table chains)](<../low-level-gpu/pick-list-split-k4-gfx906.md>)
 - [Little's-law bytes-in-flight sizing for HBM weight streaming](<../low-level-gpu/littles-law-bytes-in-flight-weight-streaming.md>)
 - [Software prefetch of the next K step's activations and quant blocks in quantized GEMM/GEMV](<../gemm-gemv/software-prefetch-next-k-step.md>)
 - [cp.async double-buffered weight staging to raise bytes in flight (Little's law)](<../gemm-gemv/cp-async-weight-staging-bytes-in-flight.md>)

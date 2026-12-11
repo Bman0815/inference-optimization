@@ -295,7 +295,7 @@ block slots in a pass that is already waiting does not pay.
 - [Agent team organization by owned measured gap](<./agent-team-organization.md>)
 - [Search diversity and anti-stall mechanisms for agent kernel search](<./agent-search-diversity-anti-stall.md>)
 - [Lab-to-engine gain transfer pitfalls](<./lab-to-engine-transfer-pitfalls.md>)
-- [Fixed resident wave count on the gate/up expert kernel (MINWAVES, register cap to two blocks per CU)](<../moe/gate-up-minimum-waves-gfx906.md>)
+- [Two blocks per CU on the gate/up expert kernel by moving a cold branch out, not by a declared wave count](<../moe/gate-up-minimum-waves-gfx906.md>)
 - [Verify emitted code identity before inferring mechanisms](<./verify-emitted-code-before-inferring.md>)
 
 <!-- END GENERATED REFERENCES -->

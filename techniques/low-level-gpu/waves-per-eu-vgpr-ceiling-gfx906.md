@@ -290,10 +290,10 @@ same layer is one long chain, and no amount of resident waves shortens it.
 
 ## Related techniques
 
-- [Fixed resident wave count on the gate/up expert kernel (MINWAVES, register cap to two blocks per CU)](<../moe/gate-up-minimum-waves-gfx906.md>)
+- [Two blocks per CU on the gate/up expert kernel by moving a cold branch out, not by a declared wave count](<../moe/gate-up-minimum-waves-gfx906.md>)
 - [Register caps and smaller per-warp work to raise occupancy class](<./launch-bounds-register-cap-occupancy.md>)
 - [Move per-thread solve state into shared memory to stop VGPR spills](<./move-thread-arrays-to-lds-to-avoid-spill.md>)
-- [Pick-list split-K for the MoE down projection (two passes over half the picks)](<./pick-list-split-k4-gfx906.md>)
+- [Two row slots per expert on the MoE down projection (half the grid, half the table chains)](<./pick-list-split-k4-gfx906.md>)
 - [Warp-owned K-slice GEMV MoE at one token (lee101 g1 / gk paths)](<../moe/warp-owned-k-slice-gemv-moe-t1.md>)
 - [Little's-law bytes-in-flight sizing for HBM weight streaming](<./littles-law-bytes-in-flight-weight-streaming.md>)
 - [Zero-spill / register build gate before timing](<../methodology/sass-resource-build-gate.md>)
