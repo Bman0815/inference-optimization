@@ -197,6 +197,6 @@ expensive call not at all.
 - [Split-I fused MoE: CTA owns an intermediate slice end to end](<../moe/split-i-fused-moe.md>)
 - [Little's-law bytes-in-flight sizing for HBM weight streaming](<./littles-law-bytes-in-flight-weight-streaming.md>)
 - [Fix grid underfill so small kernels cover every SM](<./grid-underfill-more-ctas.md>)
-- [Fixed resident wave count on the gate/up expert kernel (MINWAVES, register cap to two blocks per CU)](<../moe/gate-up-minimum-waves-gfx906.md>)
+- [Two blocks per CU on the gate/up expert kernel by moving a cold branch out, not by a declared wave count](<../moe/gate-up-minimum-waves-gfx906.md>)
 
 <!-- END GENERATED REFERENCES -->
