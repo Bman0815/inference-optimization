@@ -172,6 +172,20 @@ window therefore buys fewer accepted tokens per offered row at a higher draft co
 it held over three prompt lengths (**84 tokens: 23.448 -> 22.087 ms; 4,784 tokens: 26.398 -> 26.279 ms; 15,914
 tokens: 27.840 -> 26.505 ms**).
 
+**What the draft stretch actually is.** Re-measured per round inside one process (four caps as request parameters,
+1318 rounds), the draft time does **not** follow the number of rows the window verified: at a cap of four drafts,
+rounds that verified one row paid **10.69 ms** and rounds that verified four paid **10.79 ms** (span 0.42 ms over
+all four caps). Rounds that kept **no** draft at all still paid the full pass - **12.72 ms in 946 of 969 rounds**
+with a cut at 1.0. The cause is in the code: the drafter runs **one batched pass of the block width**
+(`B = min(n_max, block-1) + 1` rows) and the confidence cut happens **after** it, so the ladder
+**5.08 / 8.33 / 8.08 / 10.95 / 13.68 ms** for one to five drafts is a **cap curve, not a per-row curve** -
+reproducible across eight processes, non-monotone between two and three drafts, and saturating (five to seven
+drafts cost **+0.24 ms** in-process). The decision-relevant step, three to four drafts, is **+2.87 ms per round**
+(median over four processes; **+3.87** in-process) and is paid in every round. Against a break-even hit rate of
+**0.342** (0.461 with the in-process step) the fourth row hits at **0.078-0.143**: dead, and already off by the
+`SPEC=4` default. The only lever that would reach this cost is a cut **inside** the drafter, ending the block pass
+before its full width.
+
 The lever that did pay was the policy at the head of the window: cap the draft width at **SPEC=4**, cut below
 **SPEC_MIN_P=0.5**, and force at least one draft per round (**DFLASH_MIN=1**). That gave **20.230 -> 19.769 ms per
 token (-2.28%)** with 12 of 12 interleaved rounds below the default and the answer text unchanged. Offering a
@@ -213,6 +227,7 @@ would be priced differently - the tensor-parallel measurement on this box shows 
 | maya | 3 drafts instead of 2 | 8 domains x 6 pairs, one process | -0.95 ms/token (-4.8%), 45/48 pairs |
 | maya | round decomposition | 9,005 rounds | 8.2 + 23.7 + 12.37 ms per accepted row; offered row 0.16 ms (1:77), R^2 0.978 |
 | maya | acceptance per position, T=4 | 1,154 rounds, 3 processes | marginal 0.756 / 0.518 / 0.328; position 3 cheapest (12.18 ms) |
+| maya | draft cost vs rows verified | 4 caps as request parameters, 1,318 rounds, one process | draft 10.69 / 10.59 / 11.02 / 10.79 ms for 1-4 verified rows (span 0.42); 12.72 ms in 946/969 rounds that kept none; cap step 3->4 drafts +3.87 ms/round |
 | maya | window under TP3 | all layers on every card, DFlash2 | row 19.39 vs 20.86 ms; window 89.6% of round, 31% discarded; 21.65 ms/token at 100% acceptance |
 | maya | stagger + abort under TP3 | production profile | +22.95 ms/round = +9.4 ms/token |
 | maya | collectives per round, TP3 | 713 windows | 2.68-3.28 ms (3.4-4.6%); driver 1.27 ms; fixed share 21.81 ms (27.2%) |
