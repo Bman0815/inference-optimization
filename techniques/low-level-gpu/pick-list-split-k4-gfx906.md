@@ -35,7 +35,6 @@ related:
   - littles-law-bytes-in-flight-weight-streaming
   - grid-underfill-more-ctas
   - gate-up-minimum-waves-gfx906
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: experimental

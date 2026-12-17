@@ -38,7 +38,6 @@ related:
   - warp-owned-k-slice-gemv-moe-t1
   - moe-last-wave-tail-splitting
   - pick-list-split-k4-gfx906
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: default

@@ -39,7 +39,6 @@ related:
   - ngram-embedding-table-quantization
   - engram-prefill-chunk-dedup-and-prefetch
   - background-page-cache-prewarm-mmapped-tables
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: experimental

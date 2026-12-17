@@ -41,7 +41,6 @@ related:
   - launch-bounds-register-cap-occupancy
   - warp-owned-k-slice-gemv-moe-t1
   - moe-last-wave-tail-splitting
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: experimental

@@ -39,7 +39,6 @@ related:
   - distributed-rank-divergence-hang-traps
   - slow-pcie-slot-second-gpu-options
   - stream-ordered-pinned-ring-uploads
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: rejected

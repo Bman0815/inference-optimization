@@ -41,7 +41,6 @@ related:
   - ab-harness-build-isolation
   - serving-throughput-accounting-rules
   - dead-end-map-of-killed-levers
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: default

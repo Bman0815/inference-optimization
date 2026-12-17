@@ -41,7 +41,6 @@ related:
   - amd-dpp-wave-reductions
   - shared-memory-bank-conflict-avoidance
   - int8-per-token-head-kv-cache
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: default

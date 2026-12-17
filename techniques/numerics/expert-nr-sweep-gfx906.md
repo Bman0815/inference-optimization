@@ -39,7 +39,6 @@ related:
   - ggml-iq-codebook-expert-kernels
   - per-weight-instruction-budget
   - gemv-activation-smem-staging
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: default

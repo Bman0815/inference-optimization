@@ -38,7 +38,6 @@ related:
   - ggml-iq-codebook-expert-kernels
   - hotness-split-native-mxfp4-cold-requant
   - dead-end-map-of-killed-levers
-drafted_by: DeepSeek V4.1 Flash (1017)
 projects:
   - project: other:project-maya
     status: experimental
